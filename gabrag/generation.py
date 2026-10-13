@@ -46,6 +46,7 @@ def build_prompt(question: str, evidence_texts: list[str]) -> str:
 # ----------------------------------------------------------------------
 class HFGenerator:
     signal1_kind = "token_logprob"
+    prefill_chunk = 384          # tokens per KV-cache prefill step
 
     def __init__(self, model_name: str, quant: str | None = None, device: str = "cuda",
                  max_new_tokens: int = 64):
@@ -80,17 +81,32 @@ class HFGenerator:
         torch = self.torch
         text = self.chat_text(build_prompt(question, evidence_texts))
         inputs = self.tok(text, return_tensors="pt").to(self.model.device)
+        ids = inputs["input_ids"]
         t0 = time.perf_counter()
         with torch.no_grad():
+            # Memory: a 2-5k-token prompt in one forward pass needs ~1 GB of transient
+            # attention buffers and overflows a 4 GB card. Pre-filling the KV cache in
+            # chunks is the same causal computation with a small, bounded peak.
+            past = None
+            for s in range(0, ids.shape[1] - 1, self.prefill_chunk):
+                e = min(s + self.prefill_chunk, ids.shape[1] - 1)
+                past = self.model(input_ids=ids[:, s:e], past_key_values=past, use_cache=True,
+                                  logits_to_keep=1).past_key_values
             out = self.model.generate(
                 **inputs,
+                past_key_values=past,
                 max_new_tokens=self.max_new_tokens,
                 do_sample=False,                 # deterministic
                 output_scores=True,
                 return_dict_in_generate=True,
                 pad_token_id=self.tok.eos_token_id,
             )
+        if self.device == "cuda":
+            torch.cuda.synchronize()
         latency = time.perf_counter() - t0
+        del past
+        if self.device == "cuda" and torch.cuda.memory_reserved() > 3.4 * 2**30:
+            torch.cuda.empty_cache()             # keep the caching allocator below the VRAM limit
         n_prompt = int(inputs["input_ids"].shape[1])
         gen_ids = out.sequences[0][n_prompt:]
         answer = self.tok.decode(gen_ids, skip_special_tokens=True).strip()

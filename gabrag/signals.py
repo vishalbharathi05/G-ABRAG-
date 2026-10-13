@@ -235,6 +235,16 @@ class NLIScorer:
         return {"g_nli": float(ent[j]), "nli_argmax": j, "nli_contra_at_argmax": float(p[j][0])}
 
 
+def answer_length(answer: str) -> int:
+    """Number of tokens of the normalised answer (diagnostic feature)."""
+    return len(normalize(answer).split())
+
+
+def is_abstention(answer: str) -> bool:
+    """True iff the model declined to answer ('unknown', as the prompt instructs)."""
+    return normalize(answer).startswith("unknown")
+
+
 def s2_star(g_lex_value: float, g_nli_value: float) -> float:
     """Grounding signal S2* = 0.5 * g_lex + 0.5 * g_nli."""
     return float(CONFIG["s2star_w_lex"] * g_lex_value + CONFIG["s2star_w_nli"] * g_nli_value)
@@ -303,4 +313,7 @@ def compute_signals(question: str, answer: str, s1: float, evidence_texts: Seque
         "S2star": s2_star(gl, n["g_nli"]),
         "K": int(K),
         "nli_contra": n["nli_contra_at_argmax"],
+        # diagnostics only (not part of the pre-specified G-ABRAG feature set)
+        "ans_len": answer_length(answer),
+        "abstain": int(is_abstention(answer)),
     }

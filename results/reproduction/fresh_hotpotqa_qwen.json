@@ -1,0 +1,82 @@
+{
+  "run": "hotpotqa_local",
+  "backend": "qwen",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "n": 200,
+  "configs": {
+    "stated": {
+      "weights_alpha_beta_gamma": [
+        0.7,
+        0.05,
+        0.25
+      ],
+      "fresh": {
+        "static_EM": 34.5,
+        "static_F1": 47.26184236515119,
+        "static_AUROC": 0.6202013497068259,
+        "abrag_EM": 35.5,
+        "abrag_F1": 47.737725315040635,
+        "abrag_avg_iters": 1.195,
+        "abrag_AUROC": 0.6168795720056774,
+        "high_conf_EM": 35.26315789473684,
+        "high_conf_n": 190,
+        "low_conf_EM": 40.0,
+        "low_conf_n": 10,
+        "S1_AUROC": 0.6162637362637363,
+        "S2_AUROC": 0.5147252747252747,
+        "S3_AUROC": 0.5776923076923077
+      },
+      "agreement_with_released_trace": {
+        "n": 200,
+        "same_first_answer_pct": 99.0,
+        "same_final_answer_pct": 95.0,
+        "same_iterations_pct": 92.5,
+        "first_iter_mean_abs_diff": {
+          "S1": 0.0014697199999999994,
+          "S2": 0.0003904499999999983,
+          "S3": 2.515499999999997e-05,
+          "conf": 0.058760985
+        }
+      }
+    },
+    "as_released": {
+      "weights_alpha_beta_gamma": [
+        0.5,
+        0.4,
+        -0.1
+      ],
+      "fresh": {
+        "static_EM": 34.5,
+        "static_F1": 47.26184236515119,
+        "static_AUROC": 0.6110189180219051,
+        "abrag_EM": 34.0,
+        "abrag_F1": 46.16080223811756,
+        "abrag_avg_iters": 1.09,
+        "abrag_AUROC": 0.6095142602495544,
+        "high_conf_EM": 34.17085427135678,
+        "high_conf_n": 199,
+        "low_conf_EM": 0.0,
+        "low_conf_n": 1,
+        "S1_AUROC": 0.6162637362637363,
+        "S2_AUROC": 0.5147252747252747,
+        "S3_AUROC": 0.5776923076923077
+      },
+      "agreement_with_released_trace": {
+        "n": 200,
+        "same_first_answer_pct": 99.0,
+        "same_final_answer_pct": 99.0,
+        "same_iterations_pct": 100.0,
+        "first_iter_mean_abs_diff": {
+          "S1": 0.0014697199999999994,
+          "S2": 0.0003904499999999983,
+          "S3": 2.515499999999997e-05,
+          "conf": 0.0005883350000000012
+        }
+      }
+    }
+  },
+  "gen_cache": {
+    "hits": 857,
+    "misses": 0
+  }
+}
