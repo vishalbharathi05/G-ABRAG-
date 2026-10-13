@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# large, regenerable (the reranked pools in cache/pools are what downstream stages use)
+cache/emb/
+# TeX engine binary + its build products
+tools/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
