@@ -21,7 +21,8 @@ import sys
 from gabrag.config import CONFIG, PAPER_DIR, RESULTS_DIR
 from gabrag.io import read_json
 
-NUM = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)*(?![\w])")
+# a thousands-separated integer (10,000) or a plain decimal; "5,10,15" is three numbers
+NUM = re.compile(r"(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![\w])")
 
 
 def variants(v) -> set[str]:
@@ -55,6 +56,7 @@ def walk(obj, acc: set[str]) -> None:
 
 def strip_tex(s: str) -> str:
     s = re.sub(r"(?<!\\)%.*", "", s)                                   # comments
+    s = s.replace("{,}", ",")                                          # 10{,}000 -> 10,000
     s = re.sub(r"\\begin\{(thebibliography)\}.*?\\end\{\1\}", "", s, flags=re.S)
     s = re.sub(r"\\(cite|ref|eqref|label|bibliography|bibliographystyle|input|includegraphics"
                r"|documentclass|usepackage|url|href)(\[[^\]]*\])?\{[^}]*\}", "", s)
@@ -84,7 +86,9 @@ def main() -> int:
             continue
         text = f.read_text(encoding="utf-8")
         if f.name == "numbers.tex":      # \newcommand{\name}{value}: check the value
-            body = "\n".join(m.group(1) for m in re.finditer(r"\\newcommand\{\\[A-Za-z]+\}\{([^}]*)\}", text))
+            body = "\n".join(m.group(1) for m in
+                             re.finditer(r"\\newcommand\{\\[A-Za-z]+\}\{(.*)\}\s*$", text, flags=re.M))
+            body = body.replace("{,}", ",")
         else:
             body = strip_tex(text)
         for i, line in enumerate(body.splitlines(), 1):

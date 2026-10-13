@@ -1,0 +1,35 @@
+# G-ABRAG requirements (superset of baseline/requirements.txt).
+# Tested with Python 3.14, torch 2.11.0+cu128, transformers 5.9.0, sentence-transformers 5.6.1.
+# For GPU runs install a CUDA build of torch first, e.g.:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+
+# Core ML
+torch>=2.1
+transformers>=4.45
+sentence-transformers>=3.0
+accelerate>=0.30
+bitsandbytes>=0.43        # only for the 4-bit Llama-3.2-3B backbone
+
+# Retrieval
+rank-bm25>=0.2.2
+faiss-cpu>=1.8.0
+
+# Data / analysis
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+scipy>=1.10
+
+# Optional API backends (not used for the reported results)
+anthropic>=0.30
+
+# Plots, tests, PDF preview
+matplotlib>=3.7
+tqdm>=4.66
+pytest>=7.0
+pymupdf>=1.24             # only for scripts/95_render_pdf.py
+pillow>=10.0
+
+# Only needed to re-run the ORIGINAL data preparation (baseline/experiments/00_prepare_data.py);
+# the prepared files are committed in baseline/data/, so this is optional:
+# datasets==2.21.0

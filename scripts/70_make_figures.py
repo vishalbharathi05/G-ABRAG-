@@ -57,13 +57,27 @@ def combos():
     return sorted(out, key=lambda x: (order.get(x[1], 9), x[0]))
 
 
+SHORT = {"qwen": "Qwen-1.5B", "llama": "Llama-3B"}
+
+
 def title(d, b):
-    return f"{CONFIG['backends'][b]['label']} / {DS[d]}"
+    return f"{SHORT.get(b, b)} / {DS[d]}"
+
+
+def grid(n, height_per_row, sharey=False):
+    """Single-column figure with a 2-column grid of panels (one panel per backbone/dataset)."""
+    ncol = 2 if n > 1 else 1
+    nrow = (n + ncol - 1) // ncol
+    fig, axes = plt.subplots(nrow, ncol, figsize=(COL_W, height_per_row * nrow), sharey=sharey, squeeze=False)
+    flat = list(axes.ravel())
+    for ax in flat[n:]:
+        ax.axis("off")
+    return fig, flat[:n], axes
 
 
 # ---------------------------------------------------------------- fig 1
 def fig_pipeline():
-    fig, ax = plt.subplots(figsize=(TEXT_W, 2.05))
+    fig, ax = plt.subplots(figsize=(TEXT_W, 1.95))
     ax.set_xlim(0, 100); ax.set_ylim(0, 30); ax.axis("off")
 
     def box(x, y, w, h, text, fc="#FFFFFF", ec=C["black"], lw=0.8, fs=7, bold=False):
@@ -119,24 +133,24 @@ def fig_signal_auroc():
     tab = read_json(RESULTS_DIR / "signal_auroc.json")
     groups = []
     for d, b in combos():
-        groups.append((f"ext_{d}_{b}", f"{CONFIG['backends'][b]['label']}\n{DS[d]} (ours)"))
+        groups.append((f"ext_{d}_{b}", f"{SHORT.get(b, b)}\n{DS[d]} (ours)"))
     for name, lab in [("committed_hotpotqa_claude", "Claude Haiku\nHotpotQA (released)"),
                       ("committed_triviaqa_claude", "Claude Haiku\nTriviaQA (released)"),
-                      ("committed_hotpotqa_ollama", "Llama-3.2-3B\nHotpotQA (released)")]:
+                      ("committed_hotpotqa_ollama", "Llama-3B/Ollama\nHotpotQA (released)")]:
         if name in tab:
             groups.append((name, lab))
     sigs = [("S1", "$S_1$ certainty", C["grey"], None), ("S2", "$S_2$ cosine (original)", COL_BASE, "//"),
             ("S2star", "$S_2^{*}$ grounding (ours)", COL_OURS, None), ("g_lex", "$g_{\\mathrm{lex}}$", C["sky"], None),
             ("g_nli", "$g_{\\mathrm{nli}}$", C["orange"], None), ("S3", "$S_3$ variance", C["purple"], None)]
-    fig, ax = plt.subplots(figsize=(TEXT_W, 2.25))
+    fig, ax = plt.subplots(figsize=(TEXT_W, 1.75))
     w = 0.13
     x = np.arange(len(groups))
     for j, (key, lab, col, hatch) in enumerate(sigs):
         vals = [tab[g]["final"][key] for g, _ in groups]
         ax.bar(x + (j - 2.5) * w, vals, w, label=lab, color=col, edgecolor="black", linewidth=0.4, hatch=hatch)
     ax.axhline(0.5, color="black", lw=0.6, ls="--")
-    ax.text(len(groups) - 0.52, 0.505, "chance", fontsize=6, va="bottom", ha="right")
-    ax.set_xticks(x); ax.set_xticklabels([g[1] for g in groups], fontsize=6.5)
+    ax.text(-0.48, 0.505, "chance", fontsize=6, va="bottom", ha="left")
+    ax.set_xticks(x); ax.set_xticklabels([g[1] for g in groups], fontsize=6)
     ax.set_ylabel("AUROC vs. correctness"); ax.set_ylim(0.1, 1.0)
     ax.legend(ncol=6, loc="upper center", bbox_to_anchor=(0.5, 1.2), frameon=False, columnspacing=1.0,
               handlelength=1.3)
@@ -146,44 +160,53 @@ def fig_signal_auroc():
 # ---------------------------------------------------------------- fig 3
 def fig_reliability():
     cs = combos()
-    fig, axes = plt.subplots(1, len(cs), figsize=(TEXT_W, 1.95), sharey=True, squeeze=False)
-    for ax, (d, b) in zip(axes[0], cs):
+    fig, flat, axes = grid(len(cs), 1.22, sharey=True)
+    for ax, (d, b) in zip(flat, cs):
         f = read_json(RESULTS_DIR / f"fusion_{d}_{b}.json")["heldout_test"]
         ax.plot([0, 1], [0, 1], color="black", lw=0.6, ls="--")
         for v, lab, col, mk in [("hand", "AB-RAG (hand-weighted)", COL_BASE, "s"),
                                 ("gabrag", "G-ABRAG (calibrated)", COL_OURS, "o")]:
             bins = [x for x in f[v]["reliability_all_iters"] if x["n"] >= 5]
-            ax.plot([x["conf"] for x in bins], [x["acc"] for x in bins], marker=mk, ms=3, color=col,
+            ax.plot([x["conf"] for x in bins], [x["acc"] for x in bins], marker=mk, ms=2.5, color=col,
                     label=f"{lab}")
-            ax.text(0.97, 0.05 if v == "hand" else 0.14, f"ECE {f[v]['all_iters']['ECE']:.3f}",
-                    color=col, fontsize=6.5, ha="right", transform=ax.transAxes)
-        ax.set_title(title(d, b)); ax.set_xlabel("confidence"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
-        ax.set_aspect("equal")
-    axes[0][0].set_ylabel("accuracy (EM)")
-    h, l = axes[0][0].get_legend_handles_labels()
-    fig.legend(h, l, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.07), frameon=False)
+            ax.text(0.04, 0.93 if v == "hand" else 0.80, f"ECE {f[v]['all_iters']['ECE']:.3f}",
+                    color=col, fontsize=6, ha="left", va="top", transform=ax.transAxes)
+        ax.set_title(title(d, b), pad=2); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
+        ax.set_xticks([0, 0.5, 1]); ax.set_yticks([0, 0.5, 1])
+    for ax in axes[-1]:
+        ax.set_xlabel("confidence")
+    for row in axes:
+        row[0].set_ylabel("accuracy (EM)")
+    h, l = flat[0].get_legend_handles_labels()
+    fig.legend(h, l, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.0), frameon=False)
+    fig.tight_layout(w_pad=0.5, h_pad=0.6, rect=(0, 0, 1, 1 - 0.20 / fig.get_figheight()))
     save(fig, "fig3_reliability")
 
 
 # ---------------------------------------------------------------- fig 4
 def fig_risk_coverage():
     cs = combos()
-    fig, axes = plt.subplots(1, len(cs), figsize=(TEXT_W, 1.9), squeeze=False)
-    for ax, (d, b) in zip(axes[0], cs):
+    fig, flat, axes = grid(len(cs), 1.2)
+    for ax, (d, b) in zip(flat, cs):
         preds = read_json(RESULTS_DIR / "fusion_preds" / f"{d}_{b}.json")
         test = load_traces(preds["trace"]).subset(preds["test_qids"])
         y = test.correct[:, 0]
-        for v, lab, col, ls in [("hand", "AB-RAG confidence", COL_BASE, "-"),
-                                ("learned_orig", "learned weights, orig. signals", COL_MID, "--"),
-                                ("gabrag", "G-ABRAG confidence", COL_OURS, "-")]:
+        for v, lab, col, ls in [("hand", "AB-RAG", COL_BASE, "-"),
+                                ("learned_orig", "learned weights, original signals", COL_MID, "--"),
+                                ("gabrag", "G-ABRAG", COL_OURS, "-")]:
             cov, risk = risk_coverage(np.array(preds["conf_test"][v])[:, 0], y)
-            ax.plot(cov, 100 * risk, color=col, ls=ls, label=lab)
+            m = cov >= 0.1                      # the first few answers are too few to be meaningful
+            ax.plot(cov[m], 100 * risk[m], color=col, ls=ls, label=lab)
         ax.axhline(100 * (1 - y.mean()), color=C["grey"], lw=0.6, ls=":")
-        ax.set_title(title(d, b)); ax.set_xlabel("coverage"); ax.set_xlim(0, 1)
-    axes[0][0].set_ylabel("selective risk (% wrong)")
-    h, l = axes[0][0].get_legend_handles_labels()
-    fig.legend(h, l, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.08), frameon=False)
-    fig.tight_layout(w_pad=0.6)
+        ax.set_title(title(d, b), pad=2); ax.set_xlim(0.1, 1)
+    for ax in axes[-1]:
+        ax.set_xlabel("coverage")
+    for row in axes:
+        row[0].set_ylabel("risk (% wrong)")
+    h, l = flat[0].get_legend_handles_labels()
+    fig.legend(h, l, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.0), frameon=False,
+               columnspacing=1.0, handlelength=1.6)
+    fig.tight_layout(w_pad=0.5, h_pad=0.6, rect=(0, 0, 1, 1 - 0.34 / fig.get_figheight()))
     save(fig, "fig4_risk_coverage")
 
 
@@ -201,7 +224,7 @@ def _frontier(points):
 def fig_pareto():
     sw = read_json(RESULTS_DIR / "sweep.json")
     cs = combos()
-    fig, axes = plt.subplots(1, len(cs), figsize=(TEXT_W, 2.0), squeeze=False)
+    fig, axes = plt.subplots(1, len(cs), figsize=(TEXT_W, 1.6), squeeze=False)
     for ax, (d, b) in zip(axes[0], cs):
         s = sw[f"{d}_{b}"]
         main = read_json(RESULTS_DIR / f"main_{d}_{b}.json")["methods"]
@@ -215,7 +238,8 @@ def fig_pareto():
                    edgecolor=COL_BASE, linewidth=1.2, zorder=5, label="AB-RAG, $\\tau{=}0.6$")
         ax.scatter([main["gabrag"]["avg_iters"]], [main["gabrag"]["EM"]], marker="o", s=26, facecolor="white",
                    edgecolor=COL_OURS, linewidth=1.2, zorder=5, label="G-ABRAG, dev-chosen $\\tau$")
-        ax.set_title(title(d, b)); ax.set_xlabel("avg. retrieval iterations"); ax.set_xlim(0.95, 3.05)
+        ax.set_title(title(d, b), pad=2); ax.set_xlabel("avg. retrieval iterations"); ax.set_xlim(0.95, 3.05)
+        ax.set_xticks([1, 1.5, 2, 2.5, 3])
     axes[0][0].set_ylabel("Exact Match (%)")
     h, l = axes[0][0].get_legend_handles_labels()
     fig.legend(h, l, ncol=5, loc="upper center", bbox_to_anchor=(0.5, 1.09), frameon=False,
@@ -227,20 +251,24 @@ def fig_pareto():
 # ---------------------------------------------------------------- fig 6
 def fig_iterations():
     cs = combos()
-    fig, axes = plt.subplots(1, len(cs), figsize=(TEXT_W, 1.7), sharey=True, squeeze=False)
-    for ax, (d, b) in zip(axes[0], cs):
+    fig, flat, axes = grid(len(cs), 1.02, sharey=True)
+    for ax, (d, b) in zip(flat, cs):
         m = read_json(RESULTS_DIR / f"main_{d}_{b}.json")["methods"]
         x = np.arange(1, CONFIG["T_max"] + 1)
-        for j, (k, lab, col) in enumerate([("abrag", "AB-RAG", COL_BASE), ("gabrag", "G-ABRAG (iso-cost $\\tau$)", COL_OURS),
+        for j, (k, lab, col) in enumerate([("abrag", "AB-RAG", COL_BASE), ("gabrag", "G-ABRAG (iso-cost)", COL_OURS),
                                            ("gabrag_free", "G-ABRAG (free $\\tau$)", C["sky"])]):
             h = np.array(m[k]["iters_hist"]) / m[k]["n"] * 100
             ax.bar(x + (j - 1) * 0.27, h, 0.27, color=col, edgecolor="black", linewidth=0.4, label=lab)
-        ax.set_xticks(x); ax.set_xticklabels([f"{t}\n($K{{=}}{5 * t}$)" for t in x])
-        ax.set_title(title(d, b)); ax.set_xlabel("iterations used")
-    axes[0][0].set_ylabel("% of test questions")
-    h, l = axes[0][0].get_legend_handles_labels()
-    fig.legend(h, l, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.1), frameon=False)
-    fig.tight_layout(w_pad=0.6)
+        ax.set_xticks(x)
+        ax.set_title(title(d, b), pad=2)
+    for ax in axes[-1]:
+        ax.set_xlabel("iterations used ($K = 5, 10, 15$)")
+    for row in axes:
+        row[0].set_ylabel("% of questions")
+    h, l = flat[0].get_legend_handles_labels()
+    fig.legend(h, l, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.0), frameon=False,
+               columnspacing=0.8, handlelength=1.2, handletextpad=0.4)
+    fig.tight_layout(w_pad=0.5, h_pad=0.6, rect=(0, 0, 1, 1 - 0.20 / fig.get_figheight()))
     save(fig, "fig6_iterations")
 
 

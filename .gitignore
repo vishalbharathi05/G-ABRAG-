@@ -13,3 +13,6 @@ paper/*.blg
 paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
+logs_*.txt
+paper/preview/
+paper/*.xdv

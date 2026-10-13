@@ -1,0 +1,197 @@
+{
+  "templates": {
+    "T0 (pre-specified)": "The answer to the question '{q}' is {a}.",
+    "T1 question + answer": "{q} {a}",
+    "T2 Question:/Answer:": "Question: {q} Answer: {a}",
+    "T3 answer-first": "{a} is the answer to the question: {q}",
+    "T4 answer only": "{a}"
+  },
+  "split": "dev",
+  "view": "first iteration (K=5)",
+  "traces": {
+    "ext_hotpotqa_llama": {
+      "n_dev": 400,
+      "accuracy": 0.3475,
+      "templates": {
+        "T0 (pre-specified)": {
+          "auroc_max_entail": 0.5164558008765402,
+          "auroc_no_contradiction": 0.5185506767000193,
+          "mean_max_entail": 0.09955193250000001,
+          "spearman_entail_vs_answer_length": 0.276965238734403,
+          "mean_entail_abstain": 0.0033845606060606058,
+          "mean_entail_answered": 0.11855506586826348
+        },
+        "T1 question + answer": {
+          "auroc_max_entail": 0.5089032222497863,
+          "auroc_no_contradiction": 0.5162215055541773,
+          "mean_max_entail": 0.09250912249999999,
+          "spearman_entail_vs_answer_length": 0.18987118146053836,
+          "mean_entail_abstain": 0.006000469696969697,
+          "mean_entail_answered": 0.10960364670658683
+        },
+        "T2 Question:/Answer:": {
+          "auroc_max_entail": 0.5011576945340279,
+          "auroc_no_contradiction": 0.4872791422034786,
+          "mean_max_entail": 0.0322285725,
+          "spearman_entail_vs_answer_length": 0.17012798233562282,
+          "mean_entail_abstain": 0.002867287878787879,
+          "mean_entail_answered": 0.03803050299401198
+        },
+        "T3 answer-first": {
+          "auroc_max_entail": 0.4857906778025855,
+          "auroc_no_contradiction": 0.5474241296617878,
+          "mean_max_entail": 0.0754305525,
+          "spearman_entail_vs_answer_length": 0.17386839302033735,
+          "mean_entail_abstain": 0.011256954545454546,
+          "mean_entail_answered": 0.0881115628742515
+        },
+        "T4 answer only": {
+          "auroc_max_entail": 0.5945037073789244,
+          "auroc_no_contradiction": 0.6222470299622371,
+          "mean_max_entail": 0.23789415999999997,
+          "spearman_entail_vs_answer_length": 0.22206879591639694,
+          "mean_entail_abstain": 0.0035055151515151514,
+          "mean_entail_answered": 0.28421047904191615
+        }
+      }
+    },
+    "ext_hotpotqa_qwen": {
+      "n_dev": 400,
+      "accuracy": 0.3625,
+      "templates": {
+        "T0 (pre-specified)": {
+          "auroc_max_entail": 0.49371196754563895,
+          "auroc_no_contradiction": 0.4913049357674104,
+          "mean_max_entail": 0.1245986475,
+          "spearman_entail_vs_answer_length": 0.22544983597469767,
+          "mean_entail_abstain": 0.0032130666666666673,
+          "mean_entail_answered": 0.12932795584415585
+        },
+        "T1 question + answer": {
+          "auroc_max_entail": 0.47801217038539556,
+          "auroc_no_contradiction": 0.47875591615956725,
+          "mean_max_entail": 0.09135473499999999,
+          "spearman_entail_vs_answer_length": 0.18784677523110324,
+          "mean_entail_abstain": 0.003933933333333333,
+          "mean_entail_answered": 0.09476074025974025
+        },
+        "T2 Question:/Answer:": {
+          "auroc_max_entail": 0.5153752535496957,
+          "auroc_no_contradiction": 0.4667207572684246,
+          "mean_max_entail": 0.032454092500000004,
+          "spearman_entail_vs_answer_length": 0.15298481706047093,
+          "mean_entail_abstain": 0.003286733333333333,
+          "mean_entail_answered": 0.03359048311688312
+        },
+        "T3 answer-first": {
+          "auroc_max_entail": 0.44561189993238676,
+          "auroc_no_contradiction": 0.4342258282623394,
+          "mean_max_entail": 0.0613540275,
+          "spearman_entail_vs_answer_length": 0.22946672877387442,
+          "mean_entail_abstain": 0.012605133333333332,
+          "mean_entail_answered": 0.06325333506493507
+        },
+        "T4 answer only": {
+          "auroc_max_entail": 0.5576470588235294,
+          "auroc_no_contradiction": 0.5541717376605815,
+          "mean_max_entail": 0.14155526,
+          "spearman_entail_vs_answer_length": 0.03905475397872824,
+          "mean_entail_abstain": 0.008291,
+          "mean_entail_answered": 0.14674737402597401
+        }
+      }
+    },
+    "ext_triviaqa_llama": {
+      "n_dev": 240,
+      "accuracy": 0.5125,
+      "templates": {
+        "T0 (pre-specified)": {
+          "auroc_max_entail": 0.5511430755333194,
+          "auroc_no_contradiction": 0.44597317768049477,
+          "mean_max_entail": 0.0447136625,
+          "spearman_entail_vs_answer_length": 0.03400002128057175,
+          "mean_entail_abstain": 0.008426264705882352,
+          "mean_entail_answered": 0.05070284466019418
+        },
+        "T1 question + answer": {
+          "auroc_max_entail": 0.5422833715516643,
+          "auroc_no_contradiction": 0.4380515600027795,
+          "mean_max_entail": 0.06694642916666667,
+          "spearman_entail_vs_answer_length": -0.045413692974870266,
+          "mean_entail_abstain": 0.01070544117647059,
+          "mean_entail_answered": 0.07622892233009708
+        },
+        "T2 Question:/Answer:": {
+          "auroc_max_entail": 0.5002084636230978,
+          "auroc_no_contradiction": 0.4373566812591203,
+          "mean_max_entail": 0.014653087499999998,
+          "spearman_entail_vs_answer_length": -0.02887305331413264,
+          "mean_entail_abstain": 0.006323529411764705,
+          "mean_entail_answered": 0.01602786893203884
+        },
+        "T3 answer-first": {
+          "auroc_max_entail": 0.5315127510249461,
+          "auroc_no_contradiction": 0.4839135570842888,
+          "mean_max_entail": 0.03546407083333333,
+          "spearman_entail_vs_answer_length": -0.10425563059814501,
+          "mean_entail_abstain": 0.015630029411764706,
+          "mean_entail_answered": 0.03873765048543689
+        },
+        "T4 answer only": {
+          "auroc_max_entail": 0.5174067125286638,
+          "auroc_no_contradiction": 0.559655340143145,
+          "mean_max_entail": 0.06974543750000001,
+          "spearman_entail_vs_answer_length": -0.04227625987244215,
+          "mean_entail_abstain": 0.00974529411764706,
+          "mean_entail_answered": 0.07964837378640775
+        }
+      }
+    },
+    "ext_triviaqa_qwen": {
+      "n_dev": 240,
+      "accuracy": 0.49166666666666664,
+      "templates": {
+        "T0 (pre-specified)": {
+          "auroc_max_entail": 0.5055570991942206,
+          "auroc_no_contradiction": 0.4416504584606835,
+          "mean_max_entail": 0.05392674583333333,
+          "spearman_entail_vs_answer_length": 0.06445255835770167,
+          "mean_entail_abstain": 0.009696,
+          "mean_entail_answered": 0.05625467982456139
+        },
+        "T1 question + answer": {
+          "auroc_max_entail": 0.4766254515143095,
+          "auroc_no_contradiction": 0.45363295359822176,
+          "mean_max_entail": 0.0592424,
+          "spearman_entail_vs_answer_length": -0.010278095707380417,
+          "mean_entail_abstain": 0.008511666666666669,
+          "mean_entail_answered": 0.06191243859649123
+        },
+        "T2 Question:/Answer:": {
+          "auroc_max_entail": 0.4706168380105585,
+          "auroc_no_contradiction": 0.4497429841622673,
+          "mean_max_entail": 0.014989066666666665,
+          "spearman_entail_vs_answer_length": 0.03244938748576639,
+          "mean_entail_abstain": 0.00971275,
+          "mean_entail_answered": 0.015266767543859649
+        },
+        "T3 answer-first": {
+          "auroc_max_entail": 0.4451583773270353,
+          "auroc_no_contradiction": 0.4631842178382884,
+          "mean_max_entail": 0.031415200000000004,
+          "spearman_entail_vs_answer_length": 0.035741201091093355,
+          "mean_entail_abstain": 0.0159705,
+          "mean_entail_answered": 0.03222807894736842
+        },
+        "T4 answer only": {
+          "auroc_max_entail": 0.4766254515143095,
+          "auroc_no_contradiction": 0.5007641011392053,
+          "mean_max_entail": 0.04798957500000001,
+          "spearman_entail_vs_answer_length": -0.05060382910147105,
+          "mean_entail_abstain": 0.020737000000000002,
+          "mean_entail_answered": 0.049423921052631575
+        }
+      }
+    }
+  }
+}

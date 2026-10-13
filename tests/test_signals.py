@@ -125,9 +125,7 @@ def test_template_hypothesis_is_weaker_than_a_natural_declarative(nli):
 def test_answer_length_and_abstention():
     from gabrag.signals import answer_length, is_abstention
     assert answer_length("The Chief of Protocol.") == 3
-    assert is_abstention("Unknown.") and is_abstention("unknown
-
-The evidence does not say")
+    assert is_abstention("Unknown.") and is_abstention("unknown\n\nThe evidence does not say")
     assert not is_abstention("Chief of Protocol")
 
 

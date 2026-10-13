@@ -1,4 +1,437 @@
 {
+  "hotpotqa_llama": {
+    "dataset": "hotpotqa",
+    "backend": "llama",
+    "split": "test",
+    "n": 600,
+    "rows": {
+      "hand": {
+        "label": "AB-RAG (original, $\\tau{=}0.6$)",
+        "tau": 0.6,
+        "tau_rule": "original",
+        "n": 600,
+        "EM": 40.833333333333336,
+        "F1": 53.62437583333334,
+        "avg_iters": 1.245,
+        "avg_prompt_tokens": 1088.045,
+        "avg_new_tokens": 6.95,
+        "avg_gen_latency_s": 1.3775166666666667,
+        "iters_hist": [
+          505,
+          43,
+          52
+        ],
+        "AUROC": 0.736453003736706,
+        "ECE": 0.26901547000000003,
+        "Brier": 0.29220408372295664,
+        "AURC": 0.43749661818125846,
+        "first_iter_AUROC": 0.7581798583664623,
+        "first_iter_ECE": 0.27456148249999995,
+        "first_iter_AURC": 0.4356946441260642,
+        "first_iter_Brier": 0.2889911732771599,
+        "free_tau": 0.61,
+        "free_EM": 40.5,
+        "free_F1": 53.5910425,
+        "free_avg_iters": 1.3
+      },
+      "hand_s2star": {
+        "label": "+ $S_2^{*}$ replaces $S_2$ (hand weights)",
+        "tau": 0.57,
+        "tau_rule": "iso_cost",
+        "n": 600,
+        "EM": 41.333333333333336,
+        "F1": 54.390920333333334,
+        "avg_iters": 1.2466666666666666,
+        "avg_prompt_tokens": 1092.3416666666667,
+        "avg_new_tokens": 6.951666666666667,
+        "avg_gen_latency_s": 1.3867583333333333,
+        "iters_hist": [
+          505,
+          42,
+          53
+        ],
+        "AUROC": 0.736540047653959,
+        "ECE": 0.24712031500000003,
+        "Brier": 0.2801868056253617,
+        "AURC": 0.4286016047152003,
+        "first_iter_AUROC": 0.7604979195400967,
+        "first_iter_ECE": 0.2542805843333333,
+        "first_iter_AURC": 0.4288459652504142,
+        "first_iter_Brier": 0.27692316986213444,
+        "free_tau": 0.58,
+        "free_EM": 41.333333333333336,
+        "free_F1": 54.08310583333334,
+        "free_avg_iters": 1.285
+      },
+      "hand_s2star_rebal": {
+        "label": "+ $S_2^{*}$, re-balanced hand weights",
+        "tau": 0.34,
+        "tau_rule": "iso_cost",
+        "n": 600,
+        "EM": 41.16666666666667,
+        "F1": 54.6888805,
+        "avg_iters": 1.175,
+        "avg_prompt_tokens": 973.065,
+        "avg_new_tokens": 6.37,
+        "avg_gen_latency_s": 1.2438293333333332,
+        "iters_hist": [
+          530,
+          35,
+          35
+        ],
+        "AUROC": 0.7080661994930669,
+        "ECE": 0.12541646333333328,
+        "Brier": 0.23539068099613,
+        "AURC": 0.4624864777855012,
+        "first_iter_AUROC": 0.7348717532655686,
+        "first_iter_ECE": 0.12513217700000004,
+        "first_iter_AURC": 0.46014089870523844,
+        "first_iter_Brier": 0.22530908060958463,
+        "free_tau": 0.51,
+        "free_EM": 41.66666666666667,
+        "free_F1": 55.20665016666667,
+        "free_avg_iters": 1.5316666666666667
+      },
+      "learned_orig": {
+        "label": "Learned weights, original signals",
+        "tau": 0.12,
+        "tau_rule": "iso_cost",
+        "n": 600,
+        "EM": 40.833333333333336,
+        "F1": 53.330989499999994,
+        "avg_iters": 1.1633333333333333,
+        "avg_prompt_tokens": 952.2416666666667,
+        "avg_new_tokens": 6.538333333333333,
+        "avg_gen_latency_s": 1.235177,
+        "iters_hist": [
+          534,
+          34,
+          32
+        ],
+        "AUROC": 0.7406611095142283,
+        "ECE": 0.04677370833333336,
+        "Brier": 0.20197973570133498,
+        "AURC": 0.4282850107268388,
+        "first_iter_AUROC": 0.7561051936160595,
+        "first_iter_ECE": 0.05546267654210142,
+        "first_iter_AURC": 0.43122435672763554,
+        "first_iter_Brier": 0.19556607075153848,
+        "free_tau": 0.19,
+        "free_EM": 40.5,
+        "free_F1": 53.47294483333334,
+        "free_avg_iters": 1.3366666666666667
+      },
+      "gabrag": {
+        "label": "G-ABRAG ($S_2^{*}$ + learned fusion)",
+        "tau": 0.08,
+        "tau_rule": "iso_cost",
+        "n": 600,
+        "EM": 41.833333333333336,
+        "F1": 53.577151,
+        "avg_iters": 1.2183333333333333,
+        "avg_prompt_tokens": 1042.3183333333334,
+        "avg_new_tokens": 7.465,
+        "avg_gen_latency_s": 1.3694523333333333,
+        "iters_hist": [
+          514,
+          41,
+          45
+        ],
+        "AUROC": 0.7569264489320654,
+        "ECE": 0.05155785166666665,
+        "Brier": 0.19578318050184168,
+        "AURC": 0.41986854390107925,
+        "first_iter_AUROC": 0.7767591186731417,
+        "first_iter_ECE": 0.045958698068217486,
+        "first_iter_AURC": 0.42854349719141954,
+        "first_iter_Brier": 0.18572599270103857,
+        "free_tau": 0.14,
+        "free_EM": 42.5,
+        "free_F1": 54.40783866666666,
+        "free_avg_iters": 1.3516666666666666
+      },
+      "gabrag_no_nli": {
+        "label": "\\quad $-\\,g_{\\mathrm{nli}}$",
+        "tau": 0.08,
+        "tau_rule": "iso_cost",
+        "n": 600,
+        "EM": 41.833333333333336,
+        "F1": 53.46603983333333,
+        "avg_iters": 1.22,
+        "avg_prompt_tokens": 1046.215,
+        "avg_new_tokens": 7.471666666666667,
+        "avg_gen_latency_s": 1.3732281666666668,
+        "iters_hist": [
+          514,
+          40,
+          46
+        ],
+        "AUROC": 0.7597917784449594,
+        "ECE": 0.07683807166666666,
+        "Brier": 0.194739139406725,
+        "AURC": 0.41306594376486905,
+        "first_iter_AUROC": 0.7790076380115671,
+        "first_iter_ECE": 0.06696466234770818,
+        "first_iter_AURC": 0.4218628788033067,
+        "first_iter_Brier": 0.18503534498615162,
+        "free_tau": 0.13,
+        "free_EM": 42.0,
+        "free_F1": 53.96339433333333,
+        "free_avg_iters": 1.33
+      },
+      "gabrag_no_lex": {
+        "label": "\\quad $-\\,g_{\\mathrm{lex}}$",
+        "tau": 0.14,
+        "tau_rule": "iso_cost",
+        "n": 600,
+        "EM": 40.5,
+        "F1": 53.23191549999999,
+        "avg_iters": 1.2133333333333334,
+        "avg_prompt_tokens": 1038.685,
+        "avg_new_tokens": 6.818333333333333,
+        "avg_gen_latency_s": 1.325367,
+        "iters_hist": [
+          516,
+          40,
+          44
+        ],
+        "AUROC": 0.7459856370531752,
+        "ECE": 0.07289559333333331,
+        "Brier": 0.20023622664938667,
+        "AURC": 0.4388950252481699,
+        "first_iter_AUROC": 0.7555372686285191,
+        "first_iter_ECE": 0.07177499336117038,
+        "first_iter_AURC": 0.4408036687095976,
+        "first_iter_Brier": 0.19620363944841993,
+        "free_tau": 0.16,
+        "free_EM": 40.5,
+        "free_F1": 53.682709333333335,
+        "free_avg_iters": 1.2633333333333334
+      },
+      "gabrag_no_S3": {
+        "label": "\\quad $-\\,S_3$",
+        "tau": 0.08,
+        "tau_rule": "iso_cost",
+        "n": 600,
+        "EM": 42.0,
+        "F1": 53.702151,
+        "avg_iters": 1.2166666666666666,
+        "avg_prompt_tokens": 1039.4033333333334,
+        "avg_new_tokens": 7.461666666666667,
+        "avg_gen_latency_s": 1.3671125,
+        "iters_hist": [
+          514,
+          42,
+          44
+        ],
+        "AUROC": 0.7536147600802773,
+        "ECE": 0.049774441666666655,
+        "Brier": 0.197815961737005,
+        "AURC": 0.42375890366716235,
+        "first_iter_AUROC": 0.7771300084609233,
+        "first_iter_ECE": 0.04960201300213224,
+        "first_iter_AURC": 0.432230647634064,
+        "first_iter_Brier": 0.1862794993681966,
+        "free_tau": 0.14,
+        "free_EM": 42.16666666666667,
+        "free_F1": 54.05387033333333,
+        "free_avg_iters": 1.3466666666666667
+      },
+      "gabrag_no_S1": {
+        "label": "\\quad $-\\,S_1$",
+        "tau": 0.1,
+        "tau_rule": "iso_cost",
+        "n": 600,
+        "EM": 41.333333333333336,
+        "F1": 52.220321166666665,
+        "avg_iters": 1.1266666666666667,
+        "avg_prompt_tokens": 900.9933333333333,
+        "avg_new_tokens": 7.173333333333333,
+        "avg_gen_latency_s": 1.2268186666666667,
+        "iters_hist": [
+          554,
+          16,
+          30
+        ],
+        "AUROC": 0.6689481763196481,
+        "ECE": 0.05173578500000004,
+        "Brier": 0.21288718319435168,
+        "AURC": 0.5013494140464408,
+        "first_iter_AUROC": 0.6880816884757589,
+        "first_iter_ECE": 0.05050218137122446,
+        "first_iter_AURC": 0.5053880023429812,
+        "first_iter_Brier": 0.20576590845307344,
+        "free_tau": 0.15,
+        "free_EM": 42.66666666666667,
+        "free_F1": 55.15391083333333,
+        "free_avg_iters": 1.4533333333333334
+      },
+      "grounding_only": {
+        "label": "Grounding signals only",
+        "tau": 0.09,
+        "tau_rule": "iso_cost",
+        "n": 600,
+        "EM": 41.333333333333336,
+        "F1": 52.26198783333332,
+        "avg_iters": 1.125,
+        "avg_prompt_tokens": 899.4616666666667,
+        "avg_new_tokens": 7.168333333333333,
+        "avg_gen_latency_s": 1.2252036666666668,
+        "iters_hist": [
+          555,
+          15,
+          30
+        ],
+        "AUROC": 0.6503047104105572,
+        "ECE": 0.04296815499999997,
+        "Brier": 0.21459429235715835,
+        "AURC": 0.5184891346935862,
+        "first_iter_AUROC": 0.66873746798178,
+        "first_iter_ECE": 0.04332941019617845,
+        "first_iter_AURC": 0.5247077095741197,
+        "first_iter_Brier": 0.2074740860586243,
+        "free_tau": 0.17,
+        "free_EM": 42.66666666666667,
+        "free_F1": 55.22304183333333,
+        "free_avg_iters": 1.5366666666666666
+      },
+      "gabrag_iso": {
+        "label": "G-ABRAG + isotonic",
+        "tau": 0.04,
+        "tau_rule": "iso_cost",
+        "n": 600,
+        "EM": 42.0,
+        "F1": 53.488394166666666,
+        "avg_iters": 1.2616666666666667,
+        "avg_prompt_tokens": 1120.5816666666667,
+        "avg_new_tokens": 7.7683333333333335,
+        "avg_gen_latency_s": 1.4560384999999998,
+        "iters_hist": [
+          501,
+          41,
+          58
+        ],
+        "AUROC": 0.7526854132457581,
+        "ECE": 0.06810056333333332,
+        "Brier": 0.19752730129464,
+        "AURC": 0.41868901664048525,
+        "first_iter_AUROC": 0.7753103304396203,
+        "first_iter_ECE": 0.05888642590522334,
+        "first_iter_AURC": 0.42712284507334514,
+        "first_iter_Brier": 0.18603511341794288,
+        "free_tau": 0.19,
+        "free_EM": 42.333333333333336,
+        "free_F1": 54.220537,
+        "free_avg_iters": 1.3716666666666666
+      }
+    },
+    "static": {
+      "static_k5": {
+        "n": 600,
+        "EM": 39.83333333333333,
+        "F1": 52.43734966666666,
+        "avg_iters": 1.0,
+        "avg_prompt_tokens": 689.7133333333334,
+        "avg_new_tokens": 5.586666666666667,
+        "avg_gen_latency_s": 0.960742,
+        "iters_hist": [
+          600,
+          0,
+          0
+        ],
+        "AUROC": 0.7581798583664623,
+        "ECE": 0.2745614816666666,
+        "Brier": 0.2889911605106717,
+        "AURC": 0.4356946441260642
+      },
+      "static_k10": {
+        "n": 600,
+        "EM": 36.5,
+        "F1": 49.170715666666666,
+        "avg_iters": 2.0,
+        "avg_prompt_tokens": 2061.9866666666667,
+        "avg_new_tokens": 11.775,
+        "avg_gen_latency_s": 2.481627,
+        "iters_hist": [
+          0,
+          600,
+          0
+        ],
+        "AUROC": 0.7679622239000947,
+        "ECE": 0.29133378333333326,
+        "Brier": 0.29078244745012,
+        "AURC": 0.4665486991079531
+      },
+      "static_k15": {
+        "n": 600,
+        "EM": 36.833333333333336,
+        "F1": 49.4318455,
+        "avg_iters": 3.0,
+        "avg_prompt_tokens": 4157.15,
+        "avg_new_tokens": 18.133333333333333,
+        "avg_gen_latency_s": 4.677814166666667,
+        "iters_hist": [
+          0,
+          0,
+          600
+        ],
+        "AUROC": 0.7606704951109732,
+        "ECE": 0.27816747166666667,
+        "Brier": 0.282703724896285,
+        "AURC": 0.46775300514015555
+      }
+    },
+    "oracle_cheapest_correct": {
+      "n": 600,
+      "EM": 48.16666666666667,
+      "F1": 58.678354333333324,
+      "avg_iters": 1.1133333333333333,
+      "avg_prompt_tokens": 867.7716666666666,
+      "avg_new_tokens": 6.248333333333333,
+      "avg_gen_latency_s": 1.1581481666666666,
+      "iters_hist": [
+        550,
+        32,
+        18
+      ]
+    },
+    "any_depth_correct_pct": 48.16666666666667,
+    "answer_changes_with_depth_pct": 50.5,
+    "replay_equals_live": {
+      "abrag": {
+        "n": 600,
+        "identical": 600
+      },
+      "abrag_tuned": {
+        "n": 600,
+        "identical": 600
+      },
+      "gabrag": {
+        "n": 600,
+        "identical": 600
+      },
+      "gabrag_free": {
+        "n": 600,
+        "identical": 600
+      },
+      "abrag_best": {
+        "n": 600,
+        "identical": 600
+      },
+      "abrag_tuned_best": {
+        "n": 600,
+        "identical": 600
+      },
+      "gabrag_best": {
+        "n": 600,
+        "identical": 600
+      },
+      "gabrag_free_best": {
+        "n": 600,
+        "identical": 600
+      }
+    }
+  },
   "hotpotqa_qwen": {
     "dataset": "hotpotqa",
     "backend": "qwen",
@@ -429,6 +862,439 @@
       "gabrag_free_best": {
         "n": 600,
         "identical": 600
+      }
+    }
+  },
+  "triviaqa_llama": {
+    "dataset": "triviaqa",
+    "backend": "llama",
+    "split": "test",
+    "n": 360,
+    "rows": {
+      "hand": {
+        "label": "AB-RAG (original, $\\tau{=}0.6$)",
+        "tau": 0.6,
+        "tau_rule": "original",
+        "n": 360,
+        "EM": 53.61111111111111,
+        "F1": 61.59833194444444,
+        "avg_iters": 1.2583333333333333,
+        "avg_prompt_tokens": 1452.6277777777777,
+        "avg_new_tokens": 6.316666666666666,
+        "avg_gen_latency_s": 1.5138230555555556,
+        "iters_hist": [
+          304,
+          19,
+          37
+        ],
+        "AUROC": 0.8076075827619372,
+        "ECE": 0.19042303055555557,
+        "Brier": 0.24005159454523056,
+        "AURC": 0.2526579854579577,
+        "first_iter_AUROC": 0.8268059719946833,
+        "first_iter_ECE": 0.1998146511111111,
+        "first_iter_AURC": 0.2561364741019118,
+        "first_iter_Brier": 0.23802757727089147,
+        "free_tau": 0.58,
+        "free_EM": 53.05555555555556,
+        "free_F1": 61.04277638888889,
+        "free_avg_iters": 1.2166666666666666
+      },
+      "hand_s2star": {
+        "label": "+ $S_2^{*}$ replaces $S_2$ (hand weights)",
+        "tau": 0.55,
+        "tau_rule": "iso_cost",
+        "n": 360,
+        "EM": 53.05555555555556,
+        "F1": 61.07452249999999,
+        "avg_iters": 1.2083333333333333,
+        "avg_prompt_tokens": 1347.0777777777778,
+        "avg_new_tokens": 6.102777777777778,
+        "avg_gen_latency_s": 1.41754,
+        "iters_hist": [
+          314,
+          17,
+          29
+        ],
+        "AUROC": 0.8201307351528858,
+        "ECE": 0.19954761666666665,
+        "Brier": 0.2324109503579222,
+        "AURC": 0.2483803120418317,
+        "first_iter_AUROC": 0.8306389292448456,
+        "first_iter_ECE": 0.20296914944444439,
+        "first_iter_AURC": 0.25150218788135625,
+        "first_iter_Brier": 0.22884195171626665,
+        "free_tau": 0.57,
+        "free_EM": 53.61111111111111,
+        "free_F1": 61.59833194444444,
+        "free_avg_iters": 1.2694444444444444
+      },
+      "hand_s2star_rebal": {
+        "label": "+ $S_2^{*}$, re-balanced hand weights",
+        "tau": 0.33,
+        "tau_rule": "iso_cost",
+        "n": 360,
+        "EM": 53.05555555555556,
+        "F1": 61.00092305555555,
+        "avg_iters": 1.1555555555555554,
+        "avg_prompt_tokens": 1228.4388888888889,
+        "avg_new_tokens": 5.641666666666667,
+        "avg_gen_latency_s": 1.292585,
+        "iters_hist": [
+          322,
+          20,
+          18
+        ],
+        "AUROC": 0.8047337278106509,
+        "ECE": 0.15664186388888882,
+        "Brier": 0.20923775807868059,
+        "AURC": 0.2758324543211172,
+        "first_iter_AUROC": 0.8168835584680535,
+        "first_iter_ECE": 0.16023729249999996,
+        "first_iter_AURC": 0.2781963989483467,
+        "first_iter_Brier": 0.20191092738681315,
+        "free_tau": 0.51,
+        "free_EM": 55.00000000000001,
+        "free_F1": 62.72178861111111,
+        "free_avg_iters": 1.4472222222222222
+      },
+      "learned_orig": {
+        "label": "Learned weights, original signals",
+        "tau": 0.09,
+        "tau_rule": "iso_cost",
+        "n": 360,
+        "EM": 53.05555555555556,
+        "F1": 61.00092305555555,
+        "avg_iters": 1.15,
+        "avg_prompt_tokens": 1220.05,
+        "avg_new_tokens": 5.747222222222222,
+        "avg_gen_latency_s": 1.2936633333333334,
+        "iters_hist": [
+          323,
+          20,
+          17
+        ],
+        "AUROC": 0.8098454103286967,
+        "ECE": 0.05229353055555556,
+        "Brier": 0.17468589274870835,
+        "AURC": 0.25430305037242285,
+        "first_iter_AUROC": 0.8202528515347285,
+        "first_iter_ECE": 0.05014620317864317,
+        "first_iter_AURC": 0.25752213277404046,
+        "first_iter_Brier": 0.16942870539230526,
+        "free_tau": 0.09,
+        "free_EM": 53.05555555555556,
+        "free_F1": 61.00092305555555,
+        "free_avg_iters": 1.15
+      },
+      "gabrag": {
+        "label": "G-ABRAG ($S_2^{*}$ + learned fusion)",
+        "tau": 0.04,
+        "tau_rule": "iso_cost",
+        "n": 360,
+        "EM": 53.333333333333336,
+        "F1": 61.32055416666666,
+        "avg_iters": 1.1916666666666667,
+        "avg_prompt_tokens": 1301.5416666666667,
+        "avg_new_tokens": 6.261111111111111,
+        "avg_gen_latency_s": 1.3916549999999999,
+        "iters_hist": [
+          314,
+          23,
+          23
+        ],
+        "AUROC": 0.8350694444444444,
+        "ECE": 0.06718010555555552,
+        "Brier": 0.1593169370768111,
+        "AURC": 0.24342755609172942,
+        "first_iter_AUROC": 0.8435906154369263,
+        "first_iter_ECE": 0.06931294779873887,
+        "first_iter_AURC": 0.24898582480265646,
+        "first_iter_Brier": 0.1543086922169806,
+        "free_tau": 0.26,
+        "free_EM": 55.55555555555556,
+        "free_F1": 63.11572777777778,
+        "free_avg_iters": 1.4833333333333334
+      },
+      "gabrag_no_nli": {
+        "label": "\\quad $-\\,g_{\\mathrm{nli}}$",
+        "tau": 0.04,
+        "tau_rule": "iso_cost",
+        "n": 360,
+        "EM": 53.333333333333336,
+        "F1": 61.32055416666666,
+        "avg_iters": 1.1861111111111111,
+        "avg_prompt_tokens": 1290.4361111111111,
+        "avg_new_tokens": 6.083333333333333,
+        "avg_gen_latency_s": 1.3710355555555556,
+        "iters_hist": [
+          315,
+          23,
+          22
+        ],
+        "AUROC": 0.8348214285714286,
+        "ECE": 0.06346554166666664,
+        "Brier": 0.15938044302435833,
+        "AURC": 0.24341734449884475,
+        "first_iter_AUROC": 0.8433433278723996,
+        "first_iter_ECE": 0.06559704612289743,
+        "first_iter_AURC": 0.24897248383391957,
+        "first_iter_Brier": 0.15434543145176444,
+        "free_tau": 0.22,
+        "free_EM": 55.55555555555556,
+        "free_F1": 63.14458805555555,
+        "free_avg_iters": 1.4555555555555555
+      },
+      "gabrag_no_lex": {
+        "label": "\\quad $-\\,g_{\\mathrm{lex}}$",
+        "tau": 0.14,
+        "tau_rule": "iso_cost",
+        "n": 360,
+        "EM": 53.05555555555556,
+        "F1": 61.04277638888889,
+        "avg_iters": 1.225,
+        "avg_prompt_tokens": 1378.4333333333334,
+        "avg_new_tokens": 6.205555555555556,
+        "avg_gen_latency_s": 1.4484766666666669,
+        "iters_hist": [
+          309,
+          21,
+          30
+        ],
+        "AUROC": 0.8161653087146442,
+        "ECE": 0.06439381944444444,
+        "Brier": 0.175103868724225,
+        "AURC": 0.25161739722888604,
+        "first_iter_AUROC": 0.8281351426540138,
+        "first_iter_ECE": 0.04977950147368607,
+        "first_iter_AURC": 0.25426996460038126,
+        "first_iter_Brier": 0.16889520034796462,
+        "free_tau": 0.14,
+        "free_EM": 53.05555555555556,
+        "free_F1": 61.04277638888889,
+        "free_avg_iters": 1.225
+      },
+      "gabrag_no_S3": {
+        "label": "\\quad $-\\,S_3$",
+        "tau": 0.04,
+        "tau_rule": "iso_cost",
+        "n": 360,
+        "EM": 53.333333333333336,
+        "F1": 61.32055416666666,
+        "avg_iters": 1.1805555555555556,
+        "avg_prompt_tokens": 1278.7388888888888,
+        "avg_new_tokens": 6.066666666666666,
+        "avg_gen_latency_s": 1.3608127777777779,
+        "iters_hist": [
+          316,
+          23,
+          21
+        ],
+        "AUROC": 0.8346664186507936,
+        "ECE": 0.05775022222222221,
+        "Brier": 0.15917421720721667,
+        "AURC": 0.24715800234962465,
+        "first_iter_AUROC": 0.8433433278723996,
+        "first_iter_ECE": 0.0581831824108108,
+        "first_iter_AURC": 0.2526683826958695,
+        "first_iter_Brier": 0.15403875941289627,
+        "free_tau": 0.21,
+        "free_EM": 55.55555555555556,
+        "free_F1": 63.14458805555555,
+        "free_avg_iters": 1.4555555555555555
+      },
+      "gabrag_no_S1": {
+        "label": "\\quad $-\\,S_1$",
+        "tau": 0.1,
+        "tau_rule": "iso_cost",
+        "n": 360,
+        "EM": 54.72222222222223,
+        "F1": 62.66758972222222,
+        "avg_iters": 1.3111111111111111,
+        "avg_prompt_tokens": 1558.5222222222221,
+        "avg_new_tokens": 6.180555555555555,
+        "avg_gen_latency_s": 1.5856091666666667,
+        "iters_hist": [
+          290,
+          28,
+          42
+        ],
+        "AUROC": 0.7188346672479835,
+        "ECE": 0.049744505555555554,
+        "Brier": 0.18915477245050558,
+        "AURC": 0.33378514684987415,
+        "first_iter_AUROC": 0.7508886896850174,
+        "first_iter_ECE": 0.05920474153569334,
+        "first_iter_AURC": 0.3360996197153187,
+        "first_iter_Brier": 0.17951323100189814,
+        "free_tau": 0.17,
+        "free_EM": 55.00000000000001,
+        "free_F1": 62.77252805555557,
+        "free_avg_iters": 1.3805555555555555
+      },
+      "grounding_only": {
+        "label": "Grounding signals only",
+        "tau": 0.08,
+        "tau_rule": "iso_cost",
+        "n": 360,
+        "EM": 54.72222222222223,
+        "F1": 62.66758972222222,
+        "avg_iters": 1.3083333333333333,
+        "avg_prompt_tokens": 1551.6166666666666,
+        "avg_new_tokens": 6.1305555555555555,
+        "avg_gen_latency_s": 1.5765330555555557,
+        "iters_hist": [
+          290,
+          29,
+          41
+        ],
+        "AUROC": 0.7493382330042665,
+        "ECE": 0.0499708027777777,
+        "Brier": 0.18962556861542496,
+        "AURC": 0.306114740615915,
+        "first_iter_AUROC": 0.7769466167970078,
+        "first_iter_ECE": 0.05392466304196553,
+        "first_iter_AURC": 0.30981350227826204,
+        "first_iter_Brier": 0.17985985575755986,
+        "free_tau": 0.15,
+        "free_EM": 54.72222222222223,
+        "free_F1": 62.60586138888888,
+        "free_avg_iters": 1.363888888888889
+      },
+      "gabrag_iso": {
+        "label": "G-ABRAG + isotonic",
+        "tau": 0.05,
+        "tau_rule": "iso_cost",
+        "n": 360,
+        "EM": 54.166666666666664,
+        "F1": 61.95018361111112,
+        "avg_iters": 1.3166666666666667,
+        "avg_prompt_tokens": 1568.4361111111111,
+        "avg_new_tokens": 6.683333333333334,
+        "avg_gen_latency_s": 1.628165,
+        "iters_hist": [
+          290,
+          26,
+          44
+        ],
+        "AUROC": 0.8233721833721833,
+        "ECE": 0.056257216666666596,
+        "Brier": 0.1646044578693611,
+        "AURC": 0.2353700079747431,
+        "first_iter_AUROC": 0.8386139532008284,
+        "first_iter_ECE": 0.05295931918416054,
+        "first_iter_AURC": 0.24286612123085413,
+        "first_iter_Brier": 0.15587164900768283,
+        "free_tau": 0.21,
+        "free_EM": 55.55555555555556,
+        "free_F1": 63.11572777777778,
+        "free_avg_iters": 1.4833333333333334
+      }
+    },
+    "static": {
+      "static_k5": {
+        "n": 360,
+        "EM": 51.94444444444445,
+        "F1": 59.71697250000001,
+        "avg_iters": 1.0,
+        "avg_prompt_tokens": 919.3777777777777,
+        "avg_new_tokens": 4.966666666666667,
+        "avg_gen_latency_s": 1.0097408333333333,
+        "iters_hist": [
+          360,
+          0,
+          0
+        ],
+        "AUROC": 0.8268059719946833,
+        "ECE": 0.19981464166666665,
+        "Brier": 0.2380275885138417,
+        "AURC": 0.2561364741019118
+      },
+      "static_k10": {
+        "n": 360,
+        "EM": 56.666666666666664,
+        "F1": 64.4622025,
+        "avg_iters": 2.0,
+        "avg_prompt_tokens": 2667.925,
+        "avg_new_tokens": 10.380555555555556,
+        "avg_gen_latency_s": 2.6991069444444444,
+        "iters_hist": [
+          0,
+          360,
+          0
+        ],
+        "AUROC": 0.8112116641528406,
+        "ECE": 0.16328044999999997,
+        "Brier": 0.21957182429778335,
+        "AURC": 0.21933818832865404
+      },
+      "static_k15": {
+        "n": 360,
+        "EM": 50.0,
+        "F1": 58.28545833333334,
+        "avg_iters": 3.0,
+        "avg_prompt_tokens": 5245.488888888889,
+        "avg_new_tokens": 15.783333333333333,
+        "avg_gen_latency_s": 5.124278888888889,
+        "iters_hist": [
+          0,
+          0,
+          360
+        ],
+        "AUROC": 0.8214043209876544,
+        "ECE": 0.20257250555555553,
+        "Brier": 0.23361376968518333,
+        "AURC": 0.2669106111911098
+      }
+    },
+    "oracle_cheapest_correct": {
+      "n": 360,
+      "EM": 60.27777777777777,
+      "F1": 66.87614333333333,
+      "avg_iters": 1.0944444444444446,
+      "avg_prompt_tokens": 1092.3833333333334,
+      "avg_new_tokens": 5.425,
+      "avg_gen_latency_s": 1.1728086111111111,
+      "iters_hist": [
+        330,
+        26,
+        4
+      ]
+    },
+    "any_depth_correct_pct": 60.27777777777777,
+    "answer_changes_with_depth_pct": 37.22222222222222,
+    "replay_equals_live": {
+      "abrag": {
+        "n": 360,
+        "identical": 360
+      },
+      "abrag_tuned": {
+        "n": 360,
+        "identical": 360
+      },
+      "gabrag": {
+        "n": 360,
+        "identical": 360
+      },
+      "gabrag_free": {
+        "n": 360,
+        "identical": 360
+      },
+      "abrag_best": {
+        "n": 360,
+        "identical": 360
+      },
+      "abrag_tuned_best": {
+        "n": 360,
+        "identical": 360
+      },
+      "gabrag_best": {
+        "n": 360,
+        "identical": 360
+      },
+      "gabrag_free_best": {
+        "n": 360,
+        "identical": 360
       }
     }
   },

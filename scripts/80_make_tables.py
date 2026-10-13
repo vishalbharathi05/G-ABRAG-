@@ -26,8 +26,11 @@ def combos():
     return sorted(out, key=lambda x: (order.get(x[1], 9), x[0]))
 
 
+SHORT = {"qwen": "Qwen-1.5B", "llama": "Llama-3B"}
+
+
 def lab(d, b):
-    return f"{CONFIG['backends'][b]['label']} / {DS[d]}"
+    return f"{SHORT.get(b, b)} / {DS[d]}"
 
 
 def f(v, nd=1):
@@ -51,8 +54,12 @@ def bold(s, cond):
     return f"\\textbf{{{s}}}" if cond else s
 
 
+class PV(str):
+    """A formatted p-value (so that macro() can also emit a relation-carrying variant)."""
+
+
 def pval(p):
-    return "$<$0.001" if p < 0.001 else f"{p:.3f}"
+    return PV("\\ensuremath{<}0.001" if p < 0.001 else f"{p:.3f}")
 
 
 def write(name, body):
@@ -65,6 +72,8 @@ def write(name, body):
 def macro(name, value, src, key):
     assert name.isalpha(), name
     MACROS[name] = (str(value), src, key)
+    if isinstance(value, PV):      # <name>R carries the relation: "=0.557" or "<0.001" (for math mode)
+        MACROS[name + "R"] = ("<0.001" if "<" in value else "=" + value, src, key)
 
 
 # ------------------------------------------------------------------ reproduction
@@ -80,25 +89,28 @@ def tab_repro():
         g = lambda m, k: T[(run, m)][k]
         w = W[run]["fitted_alpha_beta_gamma"]
         wtxt = f"({w[0]:g}, {w[1]:g}, {'$-$' if w[2] < 0 else ''}{abs(w[2]):g})"
-        rows.append(f"{names[run]} & paper & {f(g('static_EM', 'paper'))} & {f(g('abrag_EM', 'paper'))} & "
+        # "paper" and "recomputed from the released logs" are printed as one row only if identical
+        same = all(abs(round(g(m, "recomputed_from_logs"), nd) - g(m, "paper")) < 1e-9
+                   for m, nd in (("abrag_EM", 1), ("abrag_F1", 1), ("abrag_avg_iters", 2), ("abrag_AUROC", 3),
+                                 ("high_conf_n", 0), ("low_conf_n", 0), ("high_conf_EM", 1), ("low_conf_EM", 1)))
+        assert same, f"paper and recomputed values differ for {run}; print them as separate rows"
+        rows.append(f"{names[run]} & paper $=$ released logs & {f(g('static_EM', 'paper'))} & {f(g('abrag_EM', 'paper'))} & "
                     f"{f(g('abrag_F1', 'paper'))} & {f(g('abrag_avg_iters', 'paper'), 2)} & "
-                    f"{f(g('abrag_AUROC', 'paper'), 3)} & {g('high_conf_n', 'paper')}/{g('low_conf_n', 'paper')} & \\\\")
-        rows.append(f" & released logs & -- & {f(g('abrag_EM', 'recomputed_from_logs'))} & "
-                    f"{f(g('abrag_F1', 'recomputed_from_logs'))} & {f(g('abrag_avg_iters', 'recomputed_from_logs'), 2)} & "
-                    f"{f(g('abrag_AUROC', 'recomputed_from_logs'), 3)} & "
-                    f"{int(g('high_conf_n', 'recomputed_from_logs'))}/{int(g('low_conf_n', 'recomputed_from_logs'))} & {wtxt} \\\\")
+                    f"{f(g('abrag_AUROC', 'paper'), 3)} & {f(g('high_conf_EM', 'paper'))} ({g('high_conf_n', 'paper')}) & "
+                    f"{f(g('low_conf_EM', 'paper'))} ({g('low_conf_n', 'paper')}) & {wtxt} \\\\")
         if g("abrag_EM", "fresh_stated") is not None:
             for cfg, wl in (("as_released", "(0.5, 0.4, $-$0.1)"), ("stated", "(0.7, 0.05, 0.25)")):
                 k = f"fresh_{cfg}"
-                rows.append(f" & our fresh run & {f(g('static_EM', k))} & {f(g('abrag_EM', k))} & {f(g('abrag_F1', k))} & "
+                rows.append(f"\\quad our fresh run & weights as {'released' if cfg == 'as_released' else 'stated'} & "
+                            f"{f(g('static_EM', k))} & {f(g('abrag_EM', k))} & {f(g('abrag_F1', k))} & "
                             f"{f(g('abrag_avg_iters', k), 2)} & {f(g('abrag_AUROC', k), 3)} & "
-                            f"{int(g('high_conf_n', k))}/{int(g('low_conf_n', k))} & {wl} \\\\")
-        rows.append("\\addlinespace[2pt]")
-    body = ("\\begin{tabular}{@{}llccccccc@{}}\n\\toprule\n"
+                            f"{f(g('high_conf_EM', k))} ({int(g('high_conf_n', k))}) & "
+                            f"{f(g('low_conf_EM', k))} ({int(g('low_conf_n', k))}) & {wl} \\\\")
+    body = ("\\begin{tabular}{@{}llcccccccc@{}}\n\\toprule\n"
             "Backbone / dataset & Source & \\shortstack{Static\\\\EM} & \\shortstack{AB-RAG\\\\EM} & F1 & "
-            "\\shortstack{Avg.\\\\iter.} & AUROC & \\shortstack{$n$ high/low\\\\conf.} & "
-            "\\shortstack{$(\\alpha,\\beta,\\gamma)$\\\\in the run} \\\\\n\\midrule\n"
-            + "\n".join(rows[:-1]) + "\n\\bottomrule\n\\end{tabular}\n")
+            "\\shortstack{Avg.\\\\iter.} & AUROC & \\shortstack{High-conf.\\\\EM ($n$)} & "
+            "\\shortstack{Low-conf.\\\\EM ($n$)} & \\shortstack{$(\\alpha,\\beta,\\gamma)$\\\\in the run} \\\\\n\\midrule\n"
+            + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
     write("tab_repro", body)
     MANIFEST.append(("Table (reproduction) tab_repro.tex", "results/reproduction.json",
                      "table[*].{paper, recomputed_from_logs, fresh_as_released, fresh_stated}; released_trace_weights"))
@@ -128,7 +140,7 @@ def tab_signals():
     rows = []
     groups = [(f"ext_{d}_{b}", lab(d, b), "ours, test+dev", f"{d}_{b}") for d, b in combos()]
     groups += [("committed_hotpotqa_local", "Qwen-1.5B / HotpotQA", "released", None),
-               ("committed_hotpotqa_ollama", "Llama-3.2-3B / HotpotQA", "released", None),
+               ("committed_hotpotqa_ollama", "Llama-3B (Ollama) / HotpotQA", "released", None),
                ("committed_hotpotqa_claude", "Claude Haiku / HotpotQA", "released", None),
                ("committed_triviaqa_claude", "Claude Haiku / TriviaQA", "released", None)]
     first = True
@@ -136,63 +148,72 @@ def tab_signals():
         if name not in tab:
             continue
         if src == "released" and first:
-            rows.append("\\midrule\n\\multicolumn{9}{@{}l}{\\textit{Traces released with AB-RAG (answers returned by the original loop)}} \\\\")
+            rows.append("\\midrule\n\\multicolumn{8}{@{}l}{\\textit{Traces released with AB-RAG ($n{=}200$ each)}} \\\\")
             first = False
         e = tab[name]["final"]
         best = max(e[s] for s in sigs)
         cells = " & ".join(bold(f(e[s], 3), abs(e[s] - best) < 1e-12) for s in sigs)
-        if src == "released":
-            d = st["committed"][name]["S2star_vs_S2"]["AUROC"]
-        else:
-            d = None
         delta = e["S2star"] - e["S2"]
-        dtxt = sgn(delta, 3) + (" " + sci(d["ci95"], 3) if d else "")
-        rows.append(f"{label} & {e['n']} & {cells} & {dtxt} \\\\")
+        if src == "released":
+            sig_ = st["committed"][name]["S2star_vs_S2"]["AUROC"]["significant_0.05"]
+        else:   # paired bootstrap on the test questions at K=5
+            sig_ = st[key]["signals_first_iter"]["S2star_vs_S2"]["AUROC"]["significant_0.05"]
+        dtxt = sgn(delta, 3) + ("$^{\\ast}$" if sig_ else "")
+        rows.append(f"{label} & {cells} & {dtxt} \\\\")
         MANIFEST.append((f"tab_signals.tex row '{label}' ({src})", "results/signal_auroc.json", f"{name}.final.*"))
-    body = ("\\begin{tabular}{@{}lccccccccc@{}}\n\\toprule\n"
-            "Backbone / dataset & $n$ & $S_1$ & $S_2$ & $S_2^{*}$ & $g_{\\mathrm{lex}}$ & $g_{\\mathrm{nli}}$ & $S_3$ & "
-            "$S_2^{*}-S_2$ \\\\\n\\midrule\n"
-            "\\multicolumn{9}{@{}l}{\\textit{Our complete traces (answers returned by AB-RAG, all questions)}} \\\\\n"
+    body = ("\\begin{tabular}{@{}lccccccc@{}}\n\\toprule\n"
+            "Backbone / dataset & $S_1$ & $S_2$ & $S_2^{*}$ & $g_{\\mathrm{lex}}$ & $g_{\\mathrm{nli}}$ & $S_3$ & "
+            "$S_2^{*}{-}S_2$ \\\\\n\\midrule\n"
+            "\\multicolumn{8}{@{}l}{\\textit{Our complete traces (all questions)}} \\\\\n"
             + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
     write("tab_signals", body)
 
 
 # ------------------------------------------------------------------ main results
 def tab_main():
+    """Main results; the two backbones are set side by side to save vertical space."""
     st = read_json(RESULTS_DIR / "stats.json")
-    rows = []
     meth = [("static_k5", "Static $K{=}5$"), ("static_k10", "Static $K{=}10$"), ("static_k15", "Static $K{=}15$"),
             ("abrag", "AB-RAG ($\\tau{=}0.6$)"), ("gabrag", "\\textbf{G-ABRAG} (iso-cost $\\tau$)"),
-            ("abrag_tuned", "AB-RAG ($\\tau$ tuned on dev)"), ("gabrag_free", "\\textbf{G-ABRAG} (free $\\tau$)"),
-            ("abrag_tuned_best", "AB-RAG + best-answer ($\\tau$ tuned)"),
-            ("gabrag_free_best", "\\textbf{G-ABRAG} + best-answer (free $\\tau$)")]
-    for d, b in combos():
+            ("gabrag_free", "\\textbf{G-ABRAG} (free $\\tau$)"),
+            ("gabrag_free_best", "\\textbf{G-ABRAG} + best-answer")]
+    adaptive = [k for k, _ in meth if not k.startswith("static")]
+    cs = combos()
+    backends = [b for b in CONFIG["backends"] if any(b == x[1] for x in cs)]
+    datasets = [d for d in DS if any(d == x[0] for x in cs)]
+
+    def cells(d, b, k):
         m = read_json(RESULTS_DIR / f"main_{d}_{b}.json")
-        s = st[f"{d}_{b}"]["methods"]
-        M = m["methods"]
-        rows.append(f"\\multicolumn{{9}}{{@{{}}l}}{{\\textit{{{lab(d, b)}}} (test, $n={m['n_test']}$)}} \\\\")
-        best_em = max(M[k]["EM"] for k, _ in meth)
-        ad = [k for k, _ in meth if not k.startswith("static")]
-        best_auroc = max(M[k]["AUROC"] for k in ad)
-        best_ece = min(M[k]["ECE"] for k in ad)
-        best_aurc = min(M[k]["AURC"] for k in ad)
-        for k, name in meth:
-            x = M[k]
-            tau = m["tau"].get(k)
-            rows.append(
-                f"\\quad {name} & {('%.2f' % tau) if tau is not None else '--'} & "
+        M, s = m["methods"], st[f"{d}_{b}"]["methods"]
+        x = M[k]
+        tau = m["tau"].get(k)
+        best_em = max(M[j]["EM"] for j, _ in meth)
+        best_auroc = max(M[j]["AUROC"] for j in adaptive)
+        best_ece = min(M[j]["ECE"] for j in adaptive)
+        return (f"{('%.2f' % tau) if tau is not None else '--'} & "
                 f"{bold(f(x['EM']), abs(x['EM'] - best_em) < 1e-9)} {ci(s[k]['EM']['ci95'])} & {f(x['F1'])} & "
-                f"{f(x['avg_iters'], 2)} & {bold(f(x['AUROC'], 3), k in ad and abs(x['AUROC'] - best_auroc) < 1e-12)} & "
-                f"{bold(f(x['ECE'], 3), k in ad and abs(x['ECE'] - best_ece) < 1e-12)} & "
-                f"{bold(f(x['AURC'], 3), k in ad and abs(x['AURC'] - best_aurc) < 1e-12)} & "
-                f"{f(x['avg_total_latency_s'], 2)} \\\\")
+                f"{f(x['avg_iters'], 2)} & {bold(f(x['AUROC'], 3), k in adaptive and abs(x['AUROC'] - best_auroc) < 1e-12)} & "
+                f"{bold(f(x['ECE'], 3), k in adaptive and abs(x['ECE'] - best_ece) < 1e-12)} & "
+                f"{f(x['avg_total_latency_s'], 2)}")
+
+    ncol = 7
+    rows = []
+    for d in datasets:
+        n = read_json(RESULTS_DIR / f"main_{d}_{backends[0]}.json")["n_test"]
+        rows.append(f"\\multicolumn{{{1 + ncol * len(backends)}}}{{@{{}}l}}{{\\textit{{{DS[d]}}} (test, $n={n}$)}} \\\\")
+        for k, name in meth:
+            rows.append(f"\\quad {name} & " + " & ".join(cells(d, b, k) for b in backends) + " \\\\")
         rows.append("\\addlinespace[2pt]")
-        MANIFEST.append((f"tab_main.tex block '{lab(d, b)}'", f"results/main_{d}_{b}.json",
-                         "methods.<method>.{EM,F1,avg_iters,AUROC,ECE,AURC,avg_total_latency_s}; tau.<method>; "
-                         f"EM CI from results/stats.json:{d}_{b}.methods.<method>.EM.ci95"))
-    body = ("\\begin{tabular}{@{}lcccccccc@{}}\n\\toprule\n"
-            "Method & $\\tau$ & EM {\\scriptsize[95\\% CI]} & F1 & Avg.\\ iter. & AUROC$\\uparrow$ & ECE$\\downarrow$ & "
-            "AURC$\\downarrow$ & Latency (s) \\\\\n\\midrule\n" + "\n".join(rows[:-1]) + "\n\\bottomrule\n\\end{tabular}\n")
+        for b in backends:
+            MANIFEST.append((f"tab_main.tex block '{lab(d, b)}'", f"results/main_{d}_{b}.json",
+                             "methods.<method>.{EM,F1,avg_iters,AUROC,ECE,avg_total_latency_s}; tau.<method>; "
+                             f"EM CI from results/stats.json:{d}_{b}.methods.<method>.EM.ci95"))
+    head1 = " & " + " & ".join(f"\\multicolumn{{{ncol}}}{{c}}{{{CONFIG['backends'][b]['label']}}}" for b in backends) + " \\\\"
+    cm = "".join(f"\\cmidrule(lr){{{2 + ncol * i}-{1 + ncol * (i + 1)}}}" for i in range(len(backends)))
+    head2 = "Method & " + " & ".join("$\\tau$ & EM {\\scriptsize[95\\% CI]} & F1 & Iter. & AUROC$\\uparrow$ & ECE$\\downarrow$ & Lat.\\,(s)"
+                                    for _ in backends) + " \\\\"
+    body = (f"\\begin{{tabular}}{{@{{}}l{'c' * (ncol * len(backends))}@{{}}}}\n\\toprule\n{head1}\n{cm}\n{head2}\n\\midrule\n"
+            + "\n".join(rows[:-1]) + "\n\\bottomrule\n\\end{tabular}\n")
     write("tab_main", body)
 
 
@@ -202,9 +223,9 @@ def tab_ablation():
     cs = combos()
     order = ["hand", "hand_s2star", "hand_s2star_rebal", "learned_orig", "gabrag", "gabrag_no_nli",
              "gabrag_no_lex", "gabrag_no_S3", "gabrag_no_S1", "grounding_only", "gabrag_iso"]
-    head1 = " & " + " & ".join(f"\\multicolumn{{4}}{{c}}{{{lab(d, b)}}}" for d, b in cs) + " \\\\"
-    cm = "".join(f"\\cmidrule(lr){{{2 + 4 * i}-{5 + 4 * i}}}" for i in range(len(cs)))
-    head2 = "Confidence & " + " & ".join("AUROC & ECE & EM & It." for _ in cs) + " \\\\"
+    head1 = " & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{lab(d, b)}}}" for d, b in cs) + " \\\\"
+    cm = "".join(f"\\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(len(cs)))
+    head2 = "Confidence & " + " & ".join("AUROC & ECE & EM" for _ in cs) + " \\\\"
     rows = []
     for v in order:
         cells = []
@@ -214,14 +235,14 @@ def tab_ablation():
             ba = max(R[k]["first_iter_AUROC"] for k in order)
             be = min(R[k]["first_iter_ECE"] for k in order)
             bem = max(R[k]["EM"] for k in order)
+            # only AUROC is emphasised: EM differences between rows are within noise (Table stats)
             cells.append(f"{bold(f(r['first_iter_AUROC'], 3), abs(r['first_iter_AUROC'] - ba) < 1e-12)} & "
-                         f"{bold(f(r['first_iter_ECE'], 3), abs(r['first_iter_ECE'] - be) < 1e-12)} & "
-                         f"{bold(f(r['EM']), abs(r['EM'] - bem) < 1e-9)} & {f(r['avg_iters'], 2)}")
+                         f"{f(r['first_iter_ECE'], 3)} & {f(r['EM'])}")
         label = ab[f"{cs[0][0]}_{cs[0][1]}"]["rows"][v]["label"]
         rows.append(f"{label} & " + " & ".join(cells) + " \\\\")
         if v in ("hand_s2star_rebal", "learned_orig", "gabrag_no_S1"):
             rows.append("\\addlinespace[1pt]")
-    body = (f"\\begin{{tabular}}{{@{{}}l{'cccc' * len(cs)}@{{}}}}\n\\toprule\n{head1}\n{cm}\n{head2}\n\\midrule\n"
+    body = (f"\\begin{{tabular}}{{@{{}}l{'ccc' * len(cs)}@{{}}}}\n\\toprule\n{head1}\n{cm}\n{head2}\n\\midrule\n"
             + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
     write("tab_ablation", body)
     MANIFEST.append(("tab_ablation.tex", "results/ablation.json",
@@ -231,20 +252,20 @@ def tab_ablation():
 # ------------------------------------------------------------------ coefficients
 def tab_coef():
     cs = combos()
-    feats = CONFIG["fusion_features"]
-    names = {"S1": "$S_1$", "S2star": "$S_2^{*}$", "S3": "$S_3$", "g_lex": "$g_{\\mathrm{lex}}$",
+    feats = ["exact", "S1", "g_lex", "g_nli", "S3", "K"]
+    names = {"S1": "$S_1$", "S3": "$S_3$", "g_lex": "$g_{\\mathrm{lex}}$",
              "g_nli": "$g_{\\mathrm{nli}}$", "exact": "$x_{\\mathrm{exact}}$", "K": "$K$"}
     rows = []
     for d, b in cs:
-        m = read_json(RESULTS_DIR / f"fusion_{d}_{b}.json")["models"]["gabrag"]
-        w = m["coef_standardized"]
+        fj = read_json(RESULTS_DIR / f"fusion_{d}_{b}.json")
+        w = fj["gabrag_effective_weights"]["standardized"]
         top = max(abs(w[k]) for k in feats)
         cells = " & ".join(bold(sgn(w[k], 2), abs(abs(w[k]) - top) < 1e-12) for k in feats)
-        rows.append(f"{lab(d, b)} & {cells} & {sgn(m['intercept_standardized'], 2)} & {m['C']:g} \\\\")
+        rows.append(f"{lab(d, b)} & {cells} \\\\")
         MANIFEST.append((f"tab_coef.tex row '{lab(d, b)}'", f"results/fusion_{d}_{b}.json",
-                         "models.gabrag.{coef_standardized, intercept_standardized, C}"))
-    body = ("\\begin{tabular}{@{}l" + "c" * (len(feats) + 2) + "@{}}\n\\toprule\n"
-            "Backbone / dataset & " + " & ".join(names[k] for k in feats) + " & bias & $C$ \\\\\n\\midrule\n"
+                         "gabrag_effective_weights.standardized"))
+    body = ("\\begin{tabular}{@{}l" + "c" * len(feats) + "@{}}\n\\toprule\n"
+            "Backbone / dataset & " + " & ".join(names[k] for k in feats) + " \\\\\n\\midrule\n"
             + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
     write("tab_coef", body)
 
@@ -304,8 +325,8 @@ def text_macros():
             macro(f"{t}{mt}Tau", f(m["tau"][meth], 2), src_m, f"tau.{meth}")
         macro(f"{t}AbTunedTau", f(m["tau"]["abrag_tuned"], 2), src_m, "tau.abrag_tuned")
         gl = m["grounding_latency_per_iteration"]
-        macro(f"{t}NliMsFive", f(1000 * gl["5"]["nli_s"], 0), src_m, "grounding_latency_per_iteration.5.nli_s (x1000)")
-        macro(f"{t}NliMsFifteen", f(1000 * gl["15"]["nli_s"], 0), src_m, "grounding_latency_per_iteration.15.nli_s (x1000)")
+        macro(f"{t}NliMsFive", f(gl["5"]["nli_ms"], 0), src_m, "grounding_latency_per_iteration.5.nli_ms")
+        macro(f"{t}NliMsFifteen", f(gl["15"]["nli_ms"], 0), src_m, "grounding_latency_per_iteration.15.nli_ms")
         g = s["comparisons"]["gabrag_vs_abrag"]
         macro(f"{t}dEM", sgn(g["EM"]["diff"]), src_s, f"{key}.comparisons.gabrag_vs_abrag.EM.diff")
         macro(f"{t}dEMlo", sgn(g["EM"]["ci95"][0]), src_s, f"{key}.comparisons.gabrag_vs_abrag.EM.ci95[0]")
@@ -328,10 +349,122 @@ def text_macros():
         macro(f"{t}Oracle", f(ab[key]["oracle_cheapest_correct"]["EM"]), src_a, f"{key}.oracle_cheapest_correct.EM")
         macro(f"{t}OracleIt", f(ab[key]["oracle_cheapest_correct"]["avg_iters"], 2), src_a, f"{key}.oracle_cheapest_correct.avg_iters")
         macro(f"{t}AnsChange", f(ab[key]["answer_changes_with_depth_pct"]), src_a, f"{key}.answer_changes_with_depth_pct")
+    extra_macros(st, ab, tag)
     body = "% AUTO-GENERATED by scripts/80_make_tables.py - do not edit\n" + "".join(
         f"\\newcommand{{\\{k}}}{{{v[0]}}}\n" for k, v in sorted(MACROS.items()))
     (PAPER_DIR / "numbers.tex").write_text(body, encoding="utf-8")
     print(f"  wrote numbers.tex ({len(MACROS)} macros)")
+
+
+def extra_macros(st, ab, tag):
+    """Numbers quoted in the text that are not per-method table cells."""
+    import numpy as np
+    from gabrag.io import build_corpus, load_rows, write_json
+    # dataset statistics (written to results/ so the checker can find them)
+    ds = {}
+    for setting, sizes in CONFIG["settings"].items():
+        for d, n in sizes.items():
+            rows = load_rows(d, n)
+            ds[f"{setting}_{d}"] = {"n_questions": len(rows), "corpus_passages": len(build_corpus(rows))}
+    write_json(RESULTS_DIR / "dataset_stats.json", ds)
+    macro("CorpusH", f"{ds['ext_hotpotqa']['corpus_passages']:,}".replace(",", "{,}"), "results/dataset_stats.json", "ext_hotpotqa.corpus_passages")
+    macro("CorpusT", f"{ds['ext_triviaqa']['corpus_passages']:,}".replace(",", "{,}"), "results/dataset_stats.json", "ext_triviaqa.corpus_passages")
+    macro("NQuestH", f"{ds['ext_hotpotqa']['n_questions']:,}".replace(",", "{,}"), "results/dataset_stats.json", "ext_hotpotqa.n_questions")
+    macro("NQuestT", ds["ext_triviaqa"]["n_questions"], "results/dataset_stats.json", "ext_triviaqa.n_questions")
+
+    val = read_json(RESULTS_DIR / "signal_validation.json")["evidence_rebuild"]
+    macro("RebuildWithinPct", f(min(min(v["S2_within_0.01_pct"], v["S3_within_0.01_pct"]) for v in val.values()), 0),
+          "results/signal_validation.json", "min over traces of evidence_rebuild.*.{S2,S3}_within_0.01_pct")
+    logs = read_json(RESULTS_DIR / "reproduction" / "from_logs.json")
+    macro("ReproSthreeLocal", f(logs["runs"]["hotpotqa_local"]["S3_AUROC"], 3),
+          "results/reproduction/from_logs.json", "runs.hotpotqa_local.S3_AUROC")
+
+    sig = read_json(RESULTS_DIR / "signal_auroc.json")
+    fc = read_json(RESULTS_DIR / "fusion_committed.json")
+    rel = {"committed_hotpotqa_claude": "RelHC", "committed_triviaqa_claude": "RelTC",
+           "committed_hotpotqa_ollama": "RelHO", "committed_hotpotqa_local": "RelHL"}
+    for name, t in rel.items():
+        e = sig[name]["final"]
+        for k, kn in (("S2", "STwo"), ("S2star", "STwoStar"), ("g_lex", "Glex"), ("g_nli", "Gnli"), ("S1", "SOne")):
+            macro(f"{t}{kn}", f(e[k], 3), "results/signal_auroc.json", f"{name}.final.{k}")
+        q = fc[name]["final_answers"]
+        macro(f"{t}Hand", f(q["hand"]["AUROC"], 3), "results/fusion_committed.json", f"{name}.final_answers.hand.AUROC")
+        macro(f"{t}Fus", f(q["gabrag"]["AUROC"], 3), "results/fusion_committed.json", f"{name}.final_answers.gabrag.AUROC")
+        macro(f"{t}HandEce", f(q["hand"]["ECE"], 3), "results/fusion_committed.json", f"{name}.final_answers.hand.ECE")
+        macro(f"{t}FusEce", f(q["gabrag"]["ECE"], 3), "results/fusion_committed.json", f"{name}.final_answers.gabrag.ECE")
+        d = st["committed"][name]["gabrag_vs_hand"]["AUROC"]
+        macro(f"{t}d", sgn(d["diff"], 3), "results/stats.json", f"committed.{name}.gabrag_vs_hand.AUROC.diff")
+        macro(f"{t}p", pval(d["p_boot"]), "results/stats.json", f"committed.{name}.gabrag_vs_hand.AUROC.p_boot")
+
+    gn = [e["final"]["g_nli"] for k, e in sig.items() if not k.startswith("paper_")]
+    macro("GnliMin", f(min(gn), 2), "results/signal_auroc.json", "min over traces of final.g_nli")
+    macro("GnliMax", f(max(gn), 2), "results/signal_auroc.json", "max over traces of final.g_nli")
+
+    for (d, b), t in tag.items():
+        key = f"{d}_{b}"
+        if key not in st:
+            continue
+        x = st[key]["signals_first_iter"]["S2star_vs_S2"]["AUROC"]
+        macro(f"{t}dSig", sgn(x["diff"], 3), "results/stats.json", f"{key}.signals_first_iter.S2star_vs_S2.AUROC.diff")
+        macro(f"{t}dSigP", pval(x["p_boot"]), "results/stats.json", f"{key}.signals_first_iter.S2star_vs_S2.AUROC.p_boot")
+        for cmp_, nm in (("gabrag_free_best_vs_abrag", "best"), ("gabrag_free_best_vs_abrag_tuned_best", "bestTuned"),
+                         ("gabrag_vs_static_k5", "vsStatic"), ("abrag_vs_static_k5", "AbVsStatic"),
+                         ("abrag_best_vs_abrag", "AbBest")):
+            c = st[key]["comparisons"][cmp_]
+            macro(f"{t}dEM{nm}", sgn(c["EM"]["diff"]), "results/stats.json", f"{key}.comparisons.{cmp_}.EM.diff")
+            macro(f"{t}dEM{nm}p", pval(c["mcnemar"]["p_exact"]), "results/stats.json", f"{key}.comparisons.{cmp_}.mcnemar.p_exact")
+        n = st[key]["confidence_first_iter"]["gabrag_vs_gabrag_no_nli"]["AUROC"]
+        macro(f"{t}dNoNli", sgn(n["diff"], 3), "results/stats.json", f"{key}.confidence_first_iter.gabrag_vs_gabrag_no_nli.AUROC.diff")
+
+    # ranges over all backbone/dataset settings (each value is one of the per-setting numbers)
+    keys = [f"{d}_{b}" for d, b in combos()]
+    words = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four"}
+    macro("NSettings", words[len(keys)], "results/stats.json", "number of <dataset>_<backend> entries")
+    da = [st[k]["confidence_first_iter"]["gabrag_vs_hand"]["AUROC"] for k in keys]
+    macro("AurocGainMin", sgn(min(x["diff"] for x in da), 3), "results/stats.json", "min over settings of confidence_first_iter.gabrag_vs_hand.AUROC.diff")
+    macro("AurocGainMax", sgn(max(x["diff"] for x in da), 3), "results/stats.json", "max over settings of confidence_first_iter.gabrag_vs_hand.AUROC.diff")
+    macro("AurocGainNSig", words[sum(x["significant_0.05"] for x in da)], "results/stats.json", "count of significant AUROC gains")
+    macro("AurocGainPMax", pval(max(x["p_boot"] for x in da)), "results/stats.json", "max over settings of confidence_first_iter.gabrag_vs_hand.AUROC.p_boot")
+    eh = [ab[k]["rows"]["hand"]["first_iter_ECE"] for k in keys]
+    ef = [ab[k]["rows"]["gabrag"]["first_iter_ECE"] for k in keys]
+    macro("EceHandMin", f(min(eh), 2), "results/ablation.json", "min over settings of rows.hand.first_iter_ECE")
+    macro("EceHandMax", f(max(eh), 2), "results/ablation.json", "max over settings of rows.hand.first_iter_ECE")
+    macro("EceFusMin", f(min(ef), 2), "results/ablation.json", "min over settings of rows.gabrag.first_iter_ECE")
+    macro("EceFusMax", f(max(ef), 2), "results/ablation.json", "max over settings of rows.gabrag.first_iter_ECE")
+    for cmp_, nm in (("gabrag_vs_abrag", "Iso"), ("gabrag_free_vs_abrag_tuned", "Free"), ("gabrag_free_best_vs_abrag", "Best")):
+        c = [st[k]["comparisons"][cmp_] for k in keys]
+        macro(f"EM{nm}Min", sgn(min(x["EM"]["diff"] for x in c)), "results/stats.json", f"min over settings of comparisons.{cmp_}.EM.diff")
+        macro(f"EM{nm}Max", sgn(max(x["EM"]["diff"] for x in c)), "results/stats.json", f"max over settings of comparisons.{cmp_}.EM.diff")
+        macro(f"EM{nm}NSig", words[sum(x["mcnemar"]["significant_0.05"] for x in c)], "results/stats.json",
+              f"count of settings with McNemar p < 0.05 for {cmp_}")
+        macro(f"It{nm}Min", sgn(min(x["avg_iters"]["diff"] for x in c), 2), "results/stats.json", f"min over settings of comparisons.{cmp_}.avg_iters.diff")
+        macro(f"It{nm}Max", sgn(max(x["avg_iters"]["diff"] for x in c), 2), "results/stats.json", f"max over settings of comparisons.{cmp_}.avg_iters.diff")
+    nli_all = [v["nli_ms"] for k in keys for v in read_json(RESULTS_DIR / f"main_{k}.json")["grounding_latency_per_iteration"].values()]
+    macro("NliMsMin", f(min(nli_all), 0), "results/main_*.json", "min of grounding_latency_per_iteration.*.nli_ms")
+    macro("NliMsMax", f(max(nli_all), 0), "results/main_*.json", "max of grounding_latency_per_iteration.*.nli_ms")
+    orc = [ab[k]["oracle_cheapest_correct"]["EM"] for k in keys]
+    macro("OracleMin", f(min(orc)), "results/ablation.json", "min over settings of oracle_cheapest_correct.EM")
+    macro("OracleMax", f(max(orc)), "results/ablation.json", "max over settings of oracle_cheapest_correct.EM")
+    chg = [ab[k]["answer_changes_with_depth_pct"] for k in keys]
+    macro("AnsChangeMin", f(min(chg), 0), "results/ablation.json", "min over settings of answer_changes_with_depth_pct")
+    macro("AnsChangeMax", f(max(chg), 0), "results/ablation.json", "max over settings of answer_changes_with_depth_pct")
+
+    nt = read_json(RESULTS_DIR / "nli_templates.json")["traces"]
+    vals = [e["auroc_max_entail"] for tr in nt.values() for e in tr["templates"].values()]
+    macro("NliMin", f(min(vals), 2), "results/nli_templates.json", "min over traces/templates of auroc_max_entail")
+    macro("NliMax", f(max(vals), 2), "results/nli_templates.json", "max over traces/templates of auroc_max_entail")
+
+    ec = read_json(RESULTS_DIR / "error_cases.json")["summary"]
+    cat = read_json(RESULTS_DIR / "error_categories.json")["by_letter"]
+    qw = [v for k, v in ec.items() if k.endswith("_qwen")]
+    macro("ErrNDis", sum(v["n_disagree"] for v in qw), "results/error_cases.json", "sum over *_qwen of summary.n_disagree")
+    macro("ErrOnlyG", sum(v["outcome"].get("only G-ABRAG correct", 0) for v in qw), "results/error_cases.json",
+          "sum over *_qwen of summary.outcome['only G-ABRAG correct']")
+    macro("ErrOnlyA", sum(v["outcome"].get("only AB-RAG correct", 0) for v in qw), "results/error_cases.json",
+          "sum over *_qwen of summary.outcome['only AB-RAG correct']")
+    words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+    for letter in "ABCDE":
+        macro(f"Err{letter}", words.get(cat.get(letter, 0), str(cat.get(letter, 0))), "results/error_categories.json", f"by_letter.{letter}")
 
 
 def write_manifest():

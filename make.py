@@ -83,6 +83,8 @@ def t_figures():
 
 def t_tables():
     py("80_make_tables.py")
+    py("85_check_macros.py")
+    py("88_summary.py")
 
 
 def t_check():

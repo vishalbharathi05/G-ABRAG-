@@ -26,8 +26,14 @@
     "latexmk": false,
     "pdflatex": false,
     "tectonic": false,
-    "tools/tectonic": false
+    "tools/tectonic": true
   },
-  "models": {},
+  "models": {
+    "BAAI/bge-large-en-v1.5": "ok",
+    "cross-encoder/ms-marco-MiniLM-L12-v2": "ok",
+    "cross-encoder/nli-deberta-v3-small": "ok",
+    "Qwen/Qwen2.5-1.5B-Instruct (tokenizer)": "ok",
+    "unsloth/Llama-3.2-3B-Instruct (tokenizer)": "ok"
+  },
   "ok": true
 }

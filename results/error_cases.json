@@ -1,5 +1,26 @@
 {
   "summary": {
+    "hotpotqa_llama": {
+      "n_test": 600,
+      "tau_abrag": 0.6,
+      "tau_gabrag": 0.08,
+      "n_disagree": 78,
+      "gabrag_stops_earlier": 46,
+      "gabrag_retrieves_more": 32,
+      "outcome": {
+        "both wrong": 66,
+        "both correct": 2,
+        "only G-ABRAG correct": 8,
+        "only AB-RAG correct": 2
+      },
+      "first_answer_type": {
+        "long (>5 tokens)": 11,
+        "short span": 32,
+        "abstention": 31,
+        "numeric": 3,
+        "yes/no": 1
+      }
+    },
     "hotpotqa_qwen": {
       "n_test": 600,
       "tau_abrag": 0.6,
@@ -19,6 +40,25 @@
         "abstention": 24,
         "numeric": 4,
         "yes/no": 17
+      }
+    },
+    "triviaqa_llama": {
+      "n_test": 360,
+      "tau_abrag": 0.6,
+      "tau_gabrag": 0.04,
+      "n_disagree": 23,
+      "gabrag_stops_earlier": 20,
+      "gabrag_retrieves_more": 3,
+      "outcome": {
+        "both wrong": 17,
+        "only AB-RAG correct": 2,
+        "only G-ABRAG correct": 1,
+        "both correct": 3
+      },
+      "first_answer_type": {
+        "abstention": 12,
+        "short span": 10,
+        "long (>5 tokens)": 1
       }
     },
     "triviaqa_qwen": {
@@ -41,7 +81,7 @@
       }
     }
   },
-  "n_total_disagreements": 200,
+  "n_total_disagreements": 301,
   "sample": [
     {
       "id": "triviaqa_qwen:qz_1693",

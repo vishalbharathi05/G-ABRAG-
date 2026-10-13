@@ -6,18 +6,32 @@ Test split. AB-RAG uses the hand-weighted confidence with tau = 0.6; G-ABRAG use
 
 | trace | test n | disagree | G stops earlier | G retrieves more | only G correct | only AB-RAG correct | both correct | both wrong |
 |---|---|---|---|---|---|---|---|---|
+| hotpotqa_llama | 600 | 78 | 46 | 32 | 8 | 2 | 2 | 66 |
 | hotpotqa_qwen | 600 | 131 | 68 | 63 | 15 | 11 | 8 | 97 |
+| triviaqa_llama | 360 | 23 | 20 | 3 | 1 | 2 | 3 | 17 |
 | triviaqa_qwen | 360 | 69 | 41 | 28 | 11 | 0 | 7 | 51 |
 
 First-iteration answer type among disagreements:
 
+- **hotpotqa_llama**: short span 32, abstention 31, long (>5 tokens) 11, numeric 3, yes/no 1
 - **hotpotqa_qwen**: long (>5 tokens) 46, short span 40, abstention 24, yes/no 17, numeric 4
+- **triviaqa_llama**: abstention 12, short span 10, long (>5 tokens) 1
 - **triviaqa_qwen**: short span 34, long (>5 tokens) 18, abstention 12, numeric 5
+
+## 20 hand-inspected cases (seeded sample, balanced over the two directions)
+
+Category counts:
+
+- 8 x C. Flagged as ungrounded, but more evidence does not fix the answer (budget spent for nothing)
+- 5 x D. Verbatim distractor: the answer is a span of the evidence but wrong
+- 3 x A. G-ABRAG keeps a short correct answer that AB-RAG loses by retrieving more
+- 2 x E. G-ABRAG stops on an abstention
+- 2 x B. Lexical grounding flags a verbose answer; the deeper pass returns the correct short span
 
 ## Cases
 
 ### Case 1 — triviaqa/qwen — G-ABRAG stops earlier
-*Category:* **(not annotated)**
+*Category:* **A. G-ABRAG keeps a short correct answer that AB-RAG loses by retrieving more** — AB-RAG confidence 0.59 sits just under tau=0.6, so it retrieves again and the answer drifts from 'Lodge' to 'lodges'.
 
 - Q: What name is given to the home of a beaver?
 - Gold: `Lodge`
@@ -31,7 +45,7 @@ First-iteration answer type among disagreements:
 | 15 | lodges | 0 | 0.723 | 0.701 | 0.931 | 1.0 | 0.006 | 1 |
 
 ### Case 2 — hotpotqa/qwen — G-ABRAG stops earlier
-*Category:* **(not annotated)**
+*Category:* **A. G-ABRAG keeps a short correct answer that AB-RAG loses by retrieving more** — Yes/no question: with more passages the model turns the correct 'Yes' into a full sentence (EM fails) and then into 'No'. NLI entailment is 0.92 for the verbose K=10 sentence and 0.00 for the correct 'Yes'.
 
 - Q: Are Staten Island Catapult and This Is Elvis both documentaries?
 - Gold: `yes`
@@ -45,7 +59,7 @@ First-iteration answer type among disagreements:
 | 15 | No, Staten Island Catapult is not a documentary; i | 0 | 0.638 | 0.007 | 0.814 | 0.545 | 0.849 | 0 |
 
 ### Case 3 — hotpotqa/qwen — G-ABRAG stops earlier
-*Category:* **(not annotated)**
+*Category:* **D. Verbatim distractor: the answer is a span of the evidence but wrong** — All three answers occur verbatim in the evidence (exact=1) and all are wrong; lexical grounding cannot separate them. G-ABRAG stops two calls earlier with the same outcome.
 
 - Q: What podcast was the cheif executive officer of Nerdist Industries a guest on?
 - Gold: `Comedy Film Nerds`
@@ -59,7 +73,7 @@ First-iteration answer type among disagreements:
 | 15 | @midnight with Chris Hardwick | 0 | 0.709 | 0.406 | 0.905 | 1.0 | 0.079 | 1 |
 
 ### Case 4 — triviaqa/qwen — G-ABRAG stops earlier
-*Category:* **(not annotated)**
+*Category:* **D. Verbatim distractor: the answer is a span of the evidence but wrong** — 'Pink-purple' is in the evidence; gold is 'Purple' (an EM near-miss). Same outcome, two calls saved.
 
 - Q: Which common colour can also be known as heliotrope?
 - Gold: `Purple`
@@ -73,7 +87,7 @@ First-iteration answer type among disagreements:
 | 15 | Heliotrope | 0 | 0.676 | 0.435 | 0.86 | 1.0 | 0.29 | 1 |
 
 ### Case 5 — hotpotqa/qwen — G-ABRAG stops earlier
-*Category:* **(not annotated)**
+*Category:* **A. G-ABRAG keeps a short correct answer that AB-RAG loses by retrieving more** — Yes/no question again: correct 'Yes' at K=5 and K=10, verbose sentence at K=15 where AB-RAG ends.
 
 - Q: Are Guildford Cathedral and St Paul's Cathedral both located in England?
 - Gold: `yes`
@@ -87,7 +101,7 @@ First-iteration answer type among disagreements:
 | 15 | Yes, Guildford Cathedral and St Paul's Cathedral a | 0 | 0.733 | 0.027 | 0.941 | 0.48 | 0.016 | 0 |
 
 ### Case 6 — triviaqa/qwen — G-ABRAG stops earlier
-*Category:* **(not annotated)**
+*Category:* **D. Verbatim distractor: the answer is a span of the evidence but wrong** — 'lace making' vs gold 'Lace' (EM near-miss, substantively right). Same outcome, two calls saved.
 
 - Q: The town of Honiton in Devon is famous for producing what?
 - Gold: `Lace`
@@ -101,7 +115,7 @@ First-iteration answer type among disagreements:
 | 15 | lace, pottery | 0 | 0.566 | 0.001 | 0.703 | 0.5 | 0.106 | 0 |
 
 ### Case 7 — hotpotqa/qwen — G-ABRAG stops earlier
-*Category:* **(not annotated)**
+*Category:* **E. G-ABRAG stops on an abstention** — The fused probability of 'Unknown' (0.18) is above the very low iso-cost tau (0.04), so G-ABRAG stops on a non-answer; AB-RAG keeps retrieving (and ends with a wrong year).
 
 - Q: In what year was the team that Luke Clark plays either right back or central midfielder for founded?
 - Gold: `1963`
@@ -115,7 +129,7 @@ First-iteration answer type among disagreements:
 | 15 | 1905 | 0 | 0.707 | 0.432 | 0.933 | 1.0 | 0.006 | 1 |
 
 ### Case 8 — hotpotqa/qwen — G-ABRAG stops earlier
-*Category:* **(not annotated)**
+*Category:* **D. Verbatim distractor: the answer is a span of the evidence but wrong** — G-ABRAG correctly rejects the ungrounded K=5 answer (p=0.00), then accepts a verbatim but wrong span at K=10.
 
 - Q: For what type of work is the production company for The Year Without a Santa Claus best known?
 - Gold: `seasonal television specials, particularly its work in stop motion animation`
@@ -129,7 +143,7 @@ First-iteration answer type among disagreements:
 | 15 | stop motion animation | 0 | 0.623 | 0.276 | 0.796 | 1.0 | 0.026 | 1 |
 
 ### Case 9 — triviaqa/qwen — G-ABRAG stops earlier
-*Category:* **(not annotated)**
+*Category:* **D. Verbatim distractor: the answer is a span of the evidence but wrong** — 'Checker Records' (a related label) is in the evidence; gold is 'Chess'. The answer never changes; G-ABRAG saves one call.
 
 - Q: On which label did Chuck Berry record in the 1950s and 1960s?
 - Gold: `Chess`
@@ -143,7 +157,7 @@ First-iteration answer type among disagreements:
 | 15 | Checker Records | 0 | 0.597 | 0.182 | 0.773 | 1.0 | 0.006 | 1 |
 
 ### Case 10 — hotpotqa/qwen — G-ABRAG stops earlier
-*Category:* **(not annotated)**
+*Category:* **E. G-ABRAG stops on an abstention** — Stops on 'Unknown.' (p=0.17 > tau). AB-RAG retrieves more and answers 'Peabody Ducks' (substantively right, EM-wrong).
 
 - Q: The Peabody Hotel in Memphis (and a sister hotel in Orlando) are named after what residents of the hotel rooftop?
 - Gold: `Ducks`
@@ -157,7 +171,7 @@ First-iteration answer type among disagreements:
 | 15 | Peabody Ducks | 0 | 0.648 | 0.319 | 0.838 | 1.0 | 0.028 | 1 |
 
 ### Case 11 — hotpotqa/qwen — G-ABRAG retrieves more
-*Category:* **(not annotated)**
+*Category:* **C. Flagged as ungrounded, but more evidence does not fix the answer (budget spent for nothing)** — 'Lev Yilmaz' is not verbatim in the evidence (which says 'Levni Yilmaz'), so p=0.03; the answer is the same at every depth.
 
 - Q: Which filmmaker was known for animation, Lev Yilmaz or Pamela B. Green?
 - Gold: `Levni Yilmaz`
@@ -171,7 +185,7 @@ First-iteration answer type among disagreements:
 | 15 | Lev Yilmaz | 0 | 0.748 | 0.027 | 0.976 | 0.5 | 0.003 | 0 |
 
 ### Case 12 — hotpotqa/qwen — G-ABRAG retrieves more
-*Category:* **(not annotated)**
+*Category:* **C. Flagged as ungrounded, but more evidence does not fix the answer (budget spent for nothing)** — The K=5 answer adds a Latin name not in the evidence; at K=10 it shrinks to a verbatim, still wrong span.
 
 - Q: The American Sweetgum is the hostplant of what kind of bug?
 - Gold: `moth`
@@ -185,7 +199,7 @@ First-iteration answer type among disagreements:
 | 15 | Black-and-red seed bug | 0 | 0.698 | 0.399 | 0.902 | 1.0 | 0.001 | 1 |
 
 ### Case 13 — hotpotqa/qwen — G-ABRAG retrieves more
-*Category:* **(not annotated)**
+*Category:* **C. Flagged as ungrounded, but more evidence does not fix the answer (budget spent for nothing)** — Full-sentence answer (substantively right, EM-wrong) at every depth. NLI entailment is 0.97: NLI rewards exactly the verbose answers that EM rejects.
 
 - Q: The first book in the Sprawl Trilogy won what three awards?
 - Gold: `Nebula Award, the Philip K. Dick Award, and the Hugo Award`
@@ -199,7 +213,7 @@ First-iteration answer type among disagreements:
 | 15 | The first book in the Sprawl Trilogy, "Neuromancer | 0 | 0.719 | 0.004 | 0.93 | 0.667 | 0.97 | 0 |
 
 ### Case 14 — triviaqa/qwen — G-ABRAG retrieves more
-*Category:* **(not annotated)**
+*Category:* **B. Lexical grounding flags a verbose answer; the deeper pass returns the correct short span** — Sentence answer at K=5 (p=0.00) becomes 'David Bowie' at K=10. AB-RAG had stopped at K=5 with confidence 0.73.
 
 - Q: Which singer played the Goblin King Jareth in the film Labyrinth'?
 - Gold: `David Bowie`
@@ -213,7 +227,7 @@ First-iteration answer type among disagreements:
 | 15 | David Bowie | 1 | 0.651 | 0.381 | 0.835 | 1.0 | 0.003 | 1 |
 
 ### Case 15 — hotpotqa/qwen — G-ABRAG retrieves more
-*Category:* **(not annotated)**
+*Category:* **C. Flagged as ungrounded, but more evidence does not fix the answer (budget spent for nothing)** — Misspelt 'Manhatten' is not verbatim, so it is flagged; the model oscillates and ends on the same wrong answer.
 
 - Q: Which tower is taller, 712 Fifth Avenue or Manhattan Life Insurance Building?
 - Gold: `712 5th Avenue`
@@ -227,7 +241,7 @@ First-iteration answer type among disagreements:
 | 15 | Manhatten Life Insurance Building | 0 | 0.662 | 0.002 | 0.846 | 0.75 | 0.027 | 0 |
 
 ### Case 16 — triviaqa/qwen — G-ABRAG retrieves more
-*Category:* **(not annotated)**
+*Category:* **B. Lexical grounding flags a verbose answer; the deeper pass returns the correct short span** — Sentence answers at K=5 and K=10 (NLI 0.95 and 0.62, fused p about 0.01), then 'Hope' at K=15.
 
 - Q: What was left in Pandora's Box after all the evil escaped?
 - Gold: `Hope`
@@ -241,7 +255,7 @@ First-iteration answer type among disagreements:
 | 15 | Hope | 1 | 0.544 | 0.037 | 0.684 | 1.0 | 0.972 | 1 |
 
 ### Case 17 — triviaqa/qwen — G-ABRAG retrieves more
-*Category:* **(not annotated)**
+*Category:* **C. Flagged as ungrounded, but more evidence does not fix the answer (budget spent for nothing)** — 'Saint Jude' vs gold 'St Jude': right in substance, never verbatim, never changes.
 
 - Q: Who is the patron saint of lost causes?
 - Gold: `St Jude`
@@ -255,7 +269,7 @@ First-iteration answer type among disagreements:
 | 15 | Saint Jude | 0 | 0.742 | 0.013 | 0.972 | 0.5 | 0.004 | 0 |
 
 ### Case 18 — hotpotqa/qwen — G-ABRAG retrieves more
-*Category:* **(not annotated)**
+*Category:* **C. Flagged as ungrounded, but more evidence does not fix the answer (budget spent for nothing)** — Sentence answer at K=5 is replaced by a verbatim distractor at K=10, where G-ABRAG stops.
 
 - Q: Berk Communication and Marketing Group  best known for representing an American professional baseball pitcher for what team?
 - Gold: `New York Yankees`
@@ -269,7 +283,7 @@ First-iteration answer type among disagreements:
 | 15 | The American professional baseball pitcher represe | 0 | 0.647 | 0.003 | 0.843 | 0.636 | 0.983 | 0 |
 
 ### Case 19 — hotpotqa/qwen — G-ABRAG retrieves more
-*Category:* **(not annotated)**
+*Category:* **C. Flagged as ungrounded, but more evidence does not fix the answer (budget spent for nothing)** — "Marvel Comics' Ghost Rider." (contains the gold 'Marvel') is replaced by 'Ghost Rider' at K=10.
 
 - Q: Suicide's 1977 released album features a song based on what brand's comic character?
 - Gold: `Marvel`
@@ -283,7 +297,7 @@ First-iteration answer type among disagreements:
 | 15 | Marvel Comics | 0 | 0.583 | 0.223 | 0.743 | 1.0 | 0.044 | 1 |
 
 ### Case 20 — hotpotqa/qwen — G-ABRAG retrieves more
-*Category:* **(not annotated)**
+*Category:* **C. Flagged as ungrounded, but more evidence does not fix the answer (budget spent for nothing)** — The same full-sentence answer at every depth; three calls for no change.
 
 - Q: Robert Suettinger was the national intelligence officer under which former Governor of Arkansas?
 - Gold: `William Jefferson Clinton`

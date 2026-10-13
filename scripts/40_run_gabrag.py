@@ -66,7 +66,8 @@ def benchmark_grounding(store, rows, gen, dev, n_q=40) -> dict:
                 t0 = time.perf_counter()
                 g_lex(ans, texts)
                 t_lex.append(time.perf_counter() - t0)
-            res[str(K)] = {"nli_s": float(np.mean(t_nli)), "g_lex_s": float(np.mean(t_lex))}
+            res[str(K)] = {"nli_s": float(np.mean(t_nli)), "g_lex_s": float(np.mean(t_lex)),
+                           "nli_ms": float(1000 * np.mean(t_nli)), "g_lex_ms": float(1000 * np.mean(t_lex))}
     return res
 
 

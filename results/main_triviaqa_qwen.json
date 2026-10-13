@@ -16,16 +16,22 @@
   },
   "grounding_latency_per_iteration": {
     "5": {
-      "nli_s": 0.14225133999971148,
-      "g_lex_s": 0.0008982499999547145
+      "nli_s": 0.045540952499686684,
+      "g_lex_s": 0.0009180999999443884,
+      "nli_ms": 45.54095249968668,
+      "g_lex_ms": 0.9180999999443884
     },
     "10": {
-      "nli_s": 0.22138867750036298,
-      "g_lex_s": 0.0017859675002910081
+      "nli_s": 0.08501887749989692,
+      "g_lex_s": 0.0017949625000255765,
+      "nli_ms": 85.01887749989692,
+      "g_lex_ms": 1.7949625000255764
     },
     "15": {
-      "nli_s": 0.40855300750044987,
-      "g_lex_s": 0.002749457500067365
+      "nli_s": 0.13297606250071112,
+      "g_lex_s": 0.0026620574994012714,
+      "nli_ms": 132.97606250071112,
+      "g_lex_ms": 2.6620574994012713
     }
   },
   "methods": {
@@ -163,8 +169,8 @@
       "avg_new_tokens": 7.283333333333333,
       "avg_retrieval_latency_s": 0.2061672222222222,
       "avg_gen_latency_s": 0.7839033333333333,
-      "avg_grounding_latency_s": 0.19869710536088658,
-      "avg_total_latency_s": 1.1887676609164421,
+      "avg_grounding_latency_s": 0.0661723671662983,
+      "avg_total_latency_s": 1.056242922721854,
       "stopped_confident": 344
     },
     "gabrag_free": {
@@ -186,8 +192,8 @@
       "avg_new_tokens": 8.730555555555556,
       "avg_retrieval_latency_s": 0.2061672222222222,
       "avg_gen_latency_s": 1.1037452777777779,
-      "avg_grounding_latency_s": 0.3035928403888647,
-      "avg_total_latency_s": 1.6135053403888646,
+      "avg_grounding_latency_s": 0.10318750094407937,
+      "avg_total_latency_s": 1.4131000009440795,
       "stopped_confident": 295
     },
     "abrag_best": {
@@ -255,8 +261,8 @@
       "avg_new_tokens": 7.283333333333333,
       "avg_retrieval_latency_s": 0.2061672222222222,
       "avg_gen_latency_s": 0.7839033333333333,
-      "avg_grounding_latency_s": 0.19869710536088658,
-      "avg_total_latency_s": 1.1887676609164421,
+      "avg_grounding_latency_s": 0.0661723671662983,
+      "avg_total_latency_s": 1.056242922721854,
       "stopped_confident": 344
     },
     "gabrag_free_best": {
@@ -278,8 +284,8 @@
       "avg_new_tokens": 8.438888888888888,
       "avg_retrieval_latency_s": 0.2061672222222222,
       "avg_gen_latency_s": 1.0400097222222222,
-      "avg_grounding_latency_s": 0.28254095568049453,
-      "avg_total_latency_s": 1.528717900124939,
+      "avg_grounding_latency_s": 0.09587796216629968,
+      "avg_total_latency_s": 1.3420549066107443,
       "stopped_confident": 304
     }
   },

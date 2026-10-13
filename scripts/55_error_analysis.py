@@ -78,21 +78,32 @@ def main() -> None:
                                    for k in ("S1", "S2", "S3", "g_lex", "g_nli", "exact", "nli_contra")}}
                                for t in range(test.T)],
             })
-    rng = np.random.RandomState(CONFIG["seed"])
-    # balanced over the two directions, then filled up at random
-    by_dir = {d: [c for c in cases if c["direction"] == d] for d in ("G-ABRAG stops earlier", "G-ABRAG retrieves more")}
-    sample = []
-    for d, lst in by_dir.items():
-        idx = rng.permutation(len(lst))[:N_SAMPLE // 2]
-        sample += [lst[int(j)] for j in idx]
-    rest = [c for c in cases if c not in sample]
-    for j in rng.permutation(len(rest))[:max(0, N_SAMPLE - len(sample))]:
-        sample.append(rest[int(j)])
+    ann_path = RESULTS_DIR / "error_annotations.json"
+    ann = read_json(ann_path) if ann_path.exists() else {}
+    by_id = {c["id"]: c for c in cases}
+    if ann and all(i in by_id for i in ann):
+        # The inspected sample is frozen: it was drawn (seed 42, balanced over the two
+        # directions) from the Qwen runs, which were the ones finished when the cases were read.
+        sample = [by_id[i] for i in ann]
+    else:
+        rng = np.random.RandomState(CONFIG["seed"])
+        pool = [c for c in cases if c["backend"] == "qwen"]
+        by_dir = {d: [c for c in pool if c["direction"] == d]
+                  for d in ("G-ABRAG stops earlier", "G-ABRAG retrieves more")}
+        sample = []
+        for d, lst in by_dir.items():
+            idx = rng.permutation(len(lst))[:N_SAMPLE // 2]
+            sample += [lst[int(j)] for j in idx]
+        rest = [c for c in pool if c not in sample]
+        for j in rng.permutation(len(rest))[:max(0, N_SAMPLE - len(sample))]:
+            sample.append(rest[int(j)])
     write_json(RESULTS_DIR / "error_cases.json", {"summary": summary, "n_total_disagreements": len(cases),
                                                   "sample": sample})
 
-    ann_path = RESULTS_DIR / "error_annotations.json"
-    ann = read_json(ann_path) if ann_path.exists() else {}
+    cat_counts = Counter(ann[c["id"]]["category"] for c in sample if c["id"] in ann)
+    write_json(RESULTS_DIR / "error_categories.json",
+               {"n_inspected": len(sample), "categories": dict(cat_counts.most_common()),
+                "by_letter": {k.split(".")[0]: v for k, v in cat_counts.items()}})
     lines = ["# Error analysis: where G-ABRAG and AB-RAG disagree on STOP", "",
              "Test split. AB-RAG uses the hand-weighted confidence with tau = 0.6; G-ABRAG uses the "
              "calibrated fusion with its dev-chosen iso-cost tau. A disagreement is a question on which "

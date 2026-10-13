@@ -1,0 +1,4 @@
+{
+  "120": "chunk size in words of the TriviaQA passages, set in baseline/experiments/00_prepare_data.py (not a result)",
+  "3050": "GPU model name (RTX 3050), not a result"
+}

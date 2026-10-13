@@ -2,36 +2,29 @@
 \section{Related Work}
 \label{sec:related}
 
-\textbf{Adaptive retrieval.} Retrieval-augmented generation (RAG) conditions a generator on
-retrieved passages~\cite{lewis2020rag}. Several systems decide \emph{when} or \emph{how much}
-to retrieve. FLARE triggers retrieval when the next sentence contains low-probability
-tokens~\cite{jiang2023flare}; DRAGIN refines this trigger with attention-based information
+\textbf{Adaptive retrieval.} Retrieval-augmented generation conditions a generator on
+retrieved passages~\cite{lewis2020rag}. FLARE triggers retrieval when upcoming tokens have low
+probability~\cite{jiang2023flare}; DRAGIN refines the trigger with attention-based information
 needs~\cite{su2024dragin}; Self-RAG fine-tunes the generator to emit retrieval and critique
-tokens~\cite{asai2023selfrag}; Adaptive-RAG trains a classifier that routes a question to a
-no-, single- or multi-step strategy~\cite{jeong2024adaptiverag}. AB-RAG~\cite{kamthan2026abrag}
-differs in being training-free at the level of the language model and in exposing an explicit
-budget. We keep both properties: our only fitted component is a seven-parameter logistic model on
-top of frozen signals.
+tokens~\cite{asai2023selfrag}; Adaptive-RAG trains a router over retrieval
+strategies~\cite{jeong2024adaptiverag}. AB-RAG~\cite{kamthan2026abrag} is training-free at the
+level of the language model and exposes an explicit budget. We keep both properties: our only
+fitted component is a small logistic model on frozen signals.
 
-\textbf{Confidence of language models.} Token likelihoods, agreement among sampled answers
-(self-consistency)~\cite{wang2023selfconsistency}, entropy over meaning
-clusters~\cite{kuhn2023semantic} and a model's own judgement of its
-answer~\cite{kadavath2022know} are common correctness predictors. They measure the model's
-certainty, not whether the answer is supported by the retrieved text; the two can diverge when
-the model answers from memory or copies a distractor.
+\textbf{Confidence and grounding.} Token likelihoods, agreement among sampled
+answers~\cite{wang2023selfconsistency}, entropy over meaning clusters~\cite{kuhn2023semantic} and
+a model's own judgement~\cite{kadavath2022know} measure the model's certainty, not whether the
+retrieved text supports the answer. Natural-language-inference (NLI) models are the usual tool
+for the latter, for summaries~\cite{laban2022summac}, factual
+consistency~\cite{honovich2022true} and the citations of generative search
+engines~\cite{liu2023verifiability}. Those studies score sentences; a short factoid answer must
+first be turned into a hypothesis, which Section~\ref{sec:analysis} shows to be the weak point.
 
-\textbf{Grounding and attribution.} Natural-language-inference (NLI) models are widely used to
-test whether a text is supported by a source, for summaries~\cite{laban2022summac}, for factual
-consistency across tasks~\cite{honovich2022true} and for the citations of generative search
-engines~\cite{liu2023verifiability}. These studies score sentences or documents. Short factoid
-answers are a harder input for NLI because the hypothesis must be synthesised from a question
-and a few words; Section~\ref{sec:analysis} shows that this matters.
-
-\textbf{Selective prediction and calibration.} A system that may abstain is evaluated by its
+\textbf{Selective prediction and calibration.} A system that may abstain is judged by its
 risk--coverage trade-off~\cite{geifman2017selective}; for question answering, a small calibrator
-trained on held-out data beats raw model probabilities~\cite{kamath2020selective}. Calibration
-itself is usually measured by the expected calibration error~\cite{guo2017calibration}. Our fusion
-is such a calibrator, and we evaluate it with these tools.
+trained on held-out data beats raw model probabilities~\cite{kamath2020selective}, and
+calibration is measured by the expected calibration error~\cite{guo2017calibration}. Our fusion
+is such a calibrator.
 
 % ---------------------------------------------------------------------------
 \section{Method}
@@ -66,7 +59,7 @@ g_{\mathrm{lex}} = \max_{e \in E_K}\;\max_{w \in \{|\tilde a|,\dots,|\tilde a|+2
 \label{eq:glex}
 \end{equation}
 the best token-F1 between the answer and any span of about its own length, and the binary
-$x_{\mathrm{exact}}=\mathbb{1}[\tilde a \text{ occurs verbatim in some } e]$. Both need no model and run in
+$x_{\mathrm{exact}}=\mathbf{1}[\tilde a \text{ occurs verbatim in some } e]$. Both need no model and run in
 time linear in the evidence length.
 
 \textbf{NLI grounding.} With a small cross-encoder NLI model

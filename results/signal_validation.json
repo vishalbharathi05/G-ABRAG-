@@ -80,7 +80,7 @@
   },
   "nli": {
     "model": "cross-encoder/nli-deberta-v3-small",
-    "pairs_computed_this_run": 35746,
-    "seconds_this_run": 447.32
+    "pairs_computed_this_run": 0,
+    "seconds_this_run": 0.0
   }
 }
