@@ -82,6 +82,10 @@ def run(dataset: str, backend: str) -> dict:
                                     taus["hand_s2star_rebal"]["iso_cost"]["tau"]),
         "gabrag": policy(test, conf["gabrag"], taus["gabrag"]["iso_cost"]["tau"]),
         "gabrag_free": policy(test, conf["gabrag"], taus["gabrag"]["free"]["tau"]),
+        "abrag_best": policy(test, conf["hand"], CONFIG["tau"], "best"),
+        "abrag_tuned_best": policy(test, conf["hand"], taus["hand"]["free_best"]["tau"], "best"),
+        "gabrag_best": policy(test, conf["gabrag"], taus["gabrag"]["iso_cost_best"]["tau"], "best"),
+        "gabrag_free_best": policy(test, conf["gabrag"], taus["gabrag"]["free_best"]["tau"], "best"),
     }
     methods = {m: {"EM": mean_ci(o["correct"], idx, 100), "F1": mean_ci(o["f1"], idx, 100),
                    "avg_iters": mean_ci(o["iters"].astype(float), idx),
@@ -90,7 +94,11 @@ def run(dataset: str, backend: str) -> dict:
     pairs = [("gabrag", "abrag"), ("gabrag_free", "abrag_tuned"), ("gabrag", "static_k5"),
              ("gabrag", "static_k10"), ("gabrag_free", "static_k10"), ("gabrag_free", "static_k15"),
              ("abrag", "static_k10"), ("abrag", "static_k5"), ("learned_orig", "abrag"),
-             ("hand_s2star_rebal", "abrag"), ("gabrag", "learned_orig"), ("gabrag_free", "gabrag")]
+             ("hand_s2star_rebal", "abrag"), ("gabrag", "learned_orig"), ("gabrag_free", "gabrag"),
+             ("gabrag_best", "abrag"), ("gabrag_best", "gabrag"), ("gabrag_free_best", "abrag"),
+             ("gabrag_free_best", "abrag_tuned"), ("gabrag_free_best", "abrag_tuned_best"),
+             ("gabrag_free_best", "static_k5"), ("gabrag_free_best", "static_k10"),
+             ("gabrag_free_best", "gabrag_free"), ("abrag_best", "abrag"), ("gabrag_best", "abrag_best")]
     comparisons = {}
     for a, b in pairs:
         oa, ob = outs[a], outs[b]

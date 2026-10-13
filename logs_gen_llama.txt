@@ -1,0 +1,77 @@
+﻿[ext/hotpotqa/llama] questions=1000 corpus=9927 | LLM calls needed: 3000 (of 3000; rest cached) | API cost: $0 (local model)
+generate hotpotqa/llama:   0%|          | 0/1000 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s][A
+Loading weights:   0%|          | 1/254 [00:00<02:44,  1.54it/s][A
+Loading weights:   1%|          | 3/254 [00:00<00:55,  4.54it/s][A
+Loading weights:   2%|▏         | 5/254 [00:00<00:33,  7.43it/s][A
+Loading weights:   5%|▍         | 12/254 [00:01<00:11, 20.30it/s][A
+Loading weights:   6%|▋         | 16/254 [00:01<00:09, 24.01it/s][A
+Loading weights:   8%|▊         | 21/254 [00:01<00:07, 30.08it/s][A
+Loading weights:  10%|█         | 26/254 [00:01<00:06, 34.40it/s][A
+Loading weights:  12%|█▏        | 31/254 [00:01<00:05, 37.28it/s][A
+Loading weights:  15%|█▌        | 39/254 [00:01<00:04, 46.67it/s][A
+Loading weights:  18%|█▊        | 45/254 [00:01<00:04, 49.01it/s][A
+Loading weights:  20%|██        | 51/254 [00:01<00:04, 49.28it/s][A
+Loading weights:  23%|██▎       | 58/254 [00:01<00:03, 53.01it/s][A
+Loading weights:  26%|██▌       | 66/254 [00:02<00:03, 57.83it/s][A
+Loading weights:  28%|██▊       | 72/254 [00:02<00:03, 57.34it/s][A
+Loading weights:  31%|███       | 78/254 [00:02<00:03, 56.12it/s][A
+Loading weights:  33%|███▎      | 85/254 [00:02<00:03, 56.16it/s][A
+Loading weights:  37%|███▋      | 93/254 [00:02<00:02, 59.46it/s][A
+Loading weights:  39%|███▉      | 99/254 [00:02<00:02, 58.68it/s][A
+Loading weights:  41%|████▏     | 105/254 [00:02<00:02, 56.96it/s][A
+Loading weights:  44%|████▍     | 112/254 [00:02<00:02, 59.12it/s][A
+Loading weights:  47%|████▋     | 120/254 [00:02<00:02, 61.79it/s][A
+Loading weights:  50%|█████     | 127/254 [00:03<00:02, 62.36it/s][A
+Loading weights:  53%|█████▎    | 134/254 [00:03<00:02, 57.42it/s][A
+Loading weights:  55%|█████▌    | 140/254 [00:03<00:02, 50.01it/s][A
+Loading weights:  58%|█████▊    | 148/254 [00:03<00:02, 52.18it/s][A
+Loading weights:  61%|██████    | 154/254 [00:03<00:01, 53.71it/s][A
+Loading weights:  63%|██████▎   | 160/254 [00:03<00:01, 53.40it/s][A
+Loading weights:  65%|██████▌   | 166/254 [00:03<00:01, 51.79it/s][A
+Loading weights:  69%|██████▊   | 174/254 [00:03<00:01, 57.28it/s][A
+Loading weights:  71%|███████   | 180/254 [00:04<00:01, 56.78it/s][A
+Loading weights:  73%|███████▎  | 186/254 [00:04<00:01, 49.63it/s][A
+Loading weights:  76%|███████▌  | 193/254 [00:04<00:01, 51.59it/s][A
+Loading weights:  79%|███████▉  | 201/254 [00:04<00:00, 54.85it/s][A
+Loading weights:  81%|████████▏ | 207/254 [00:04<00:00, 54.26it/s][A
+Loading weights:  84%|████████▍ | 213/254 [00:04<00:00, 50.94it/s][A
+Loading weights:  87%|████████▋ | 220/254 [00:04<00:00, 52.77it/s][A
+Loading weights:  89%|████████▉ | 226/254 [00:04<00:00, 52.70it/s][A
+Loading weights:  91%|█████████▏| 232/254 [00:05<00:00, 40.84it/s][A
+Loading weights:  93%|█████████▎| 237/254 [00:05<00:00, 28.04it/s][A
+Loading weights:  95%|█████████▍| 241/254 [00:05<00:00, 27.94it/s][A
+Loading weights:  97%|█████████▋| 246/254 [00:05<00:00, 30.21it/s][A
+Loading weights:  98%|█████████▊| 250/254 [00:05<00:00, 31.23it/s][A
+Loading weights: 100%|██████████| 254/254 [00:05<00:00, 42.54it/s]
+generate hotpotqa/llama:   0%|          | 1/1000 [00:31<8:36:14, 31.01s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   1%|          | 9/1000 [01:01<1:39:44,  6.04s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   1%|          | 9/1000 [01:20<1:39:44,  6.04s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   2%|▏         | 17/1000 [01:33<1:19:43,  4.87s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   2%|▏         | 17/1000 [01:50<1:19:43,  4.87s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   2%|▏         | 23/1000 [02:03<1:20:23,  4.94s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   2%|▏         | 23/1000 [02:20<1:20:23,  4.94s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   3%|▎         | 27/1000 [02:45<1:43:13,  6.37s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   3%|▎         | 27/1000 [03:00<1:43:13,  6.37s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   3%|▎         | 30/1000 [03:19<2:00:55,  7.48s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   3%|▎         | 30/1000 [03:30<2:00:55,  7.48s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   3%|▎         | 34/1000 [03:55<2:08:03,  7.95s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   3%|▎         | 34/1000 [04:10<2:08:03,  7.95s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   4%|▍         | 39/1000 [04:27<1:58:58,  7.43s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   4%|▍         | 39/1000 [04:40<1:58:58,  7.43s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   5%|▍         | 46/1000 [05:00<1:40:11,  6.30s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   5%|▍         | 46/1000 [05:20<1:40:11,  6.30s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   5%|▌         | 52/1000 [05:35<1:36:48,  6.13s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   5%|▌         | 52/1000 [05:50<1:36:48,  6.13s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   6%|▌         | 58/1000 [06:06<1:31:20,  5.82s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   6%|▌         | 58/1000 [06:20<1:31:20,  5.82s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   6%|▋         | 65/1000 [06:36<1:22:32,  5.30s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   6%|▋         | 65/1000 [06:50<1:22:32,  5.30s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   7%|▋         | 72/1000 [07:09<1:18:32,  5.08s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   7%|▋         | 72/1000 [07:20<1:18:32,  5.08s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   8%|▊         | 80/1000 [07:42<1:12:40,  4.74s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   8%|▊         | 80/1000 [08:00<1:12:40,  4.74s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   9%|▊         | 86/1000 [08:12<1:13:21,  4.82s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:   9%|▊         | 86/1000 [08:30<1:13:21,  4.82s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:  10%|▉         | 95/1000 [08:45<1:06:28,  4.41s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+generate hotpotqa/llama:  10%|▉         | 95/1000 [09:00<1:06:28,  4.41s/it][transformers] Both `max_new_tokens` (=64) and `max_length`(=131072) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)

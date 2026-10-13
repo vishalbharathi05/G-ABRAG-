@@ -35,24 +35,26 @@ ABLATION_ROWS = [  # (variant key in fusion_preds, row label)
     ("grounding_only", "Grounding signals only"),
     ("gabrag_iso", "G-ABRAG + isotonic"),
 ]
-LIVE = {"abrag": ("hand", "original"), "abrag_tuned": ("hand", "free"),
-        "gabrag": ("gabrag", "iso_cost"), "gabrag_free": ("gabrag", "free")}
+LIVE = {"abrag": ("hand", "original", "last"), "abrag_tuned": ("hand", "free", "last"),
+        "gabrag": ("gabrag", "iso_cost", "last"), "gabrag_free": ("gabrag", "free", "last"),
+        "abrag_best": ("hand", "original", "best"), "abrag_tuned_best": ("hand", "free_best", "best"),
+        "gabrag_best": ("gabrag", "iso_cost_best", "best"), "gabrag_free_best": ("gabrag", "free_best", "best")}
 
 
 def check_live(dataset, backend, test, conf, taus) -> dict:
     """Replay must reproduce the live loop question by question."""
     rep = {}
-    for method, (variant, rule) in LIVE.items():
+    for method, (variant, rule, select) in LIVE.items():
         path = RESULTS_DIR / "runs" / f"{dataset}_{backend}__{method}.jsonl"
         if not path.exists():
             continue
         live = {r["qid"]: r for r in read_jsonl(path)}
-        o = policy(test, conf[variant], taus[variant][rule]["tau"])
+        o = policy(test, conf[variant], taus[variant][rule]["tau"], select)
         n_same = 0
         for i, qid in enumerate(test.qids):
             r = live[qid]
             same = (r["iterations_used"] == int(o["iters"][i])
-                    and r["pred_answer"] == test.answers[i][int(o["stop"][i])]
+                    and r["pred_answer"] == test.answers[i][int(o["chosen"][i])]
                     and abs(r["final_confidence"] - float(o["conf"][i])) < 1e-4)
             n_same += int(same)
         assert n_same == test.n, f"replay != live for {dataset}/{backend}/{method}: {n_same}/{test.n}"
@@ -99,7 +101,9 @@ def run(dataset: str, backend: str) -> tuple[dict, dict]:
           "static_test": {k: {"EM": v["EM"], "F1": v["F1"], "avg_iters": v["avg_iters"]}
                           for k, v in statics.items()},
           "oracle_test": {"EM": orc["EM"], "avg_iters": orc["avg_iters"]},
-          "operating_points": {m: {"variant": v, "tau": taus[v][r]["tau"]} for m, (v, r) in LIVE.items()}}
+          "test_best": {v: sweep(test, conf_t[v], select="best") for v in ("hand", "gabrag")},
+          "operating_points": {m: {"variant": v, "tau": taus[v][r]["tau"], "select": s}
+                               for m, (v, r, s) in LIVE.items()}}
 
     print(f"\n[{dataset}/{backend}] test n={test.n}; replay == live: "
           + ", ".join(f"{k} {v['identical']}/{v['n']}" for k, v in ablation["replay_equals_live"].items()))

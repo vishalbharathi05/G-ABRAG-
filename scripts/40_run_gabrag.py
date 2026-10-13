@@ -122,7 +122,11 @@ def run(dataset: str, backend: str) -> None:
     fused = FusedConfidence(FusionModel.from_json(fus["models"]["gabrag"]), s2, nli)
     taus = {"abrag": CONFIG["tau"], "abrag_tuned": fus["tau"]["hand"]["free"]["tau"],
             "gabrag": fus["tau"]["gabrag"]["iso_cost"]["tau"],
-            "gabrag_free": fus["tau"]["gabrag"]["free"]["tau"]}
+            "gabrag_free": fus["tau"]["gabrag"]["free"]["tau"],
+            "abrag_best": CONFIG["tau"],
+            "abrag_tuned_best": fus["tau"]["hand"]["free_best"]["tau"],
+            "gabrag_best": fus["tau"]["gabrag"]["iso_cost_best"]["tau"],
+            "gabrag_free_best": fus["tau"]["gabrag"]["free_best"]["tau"]}
     methods = {
         "static_k5": lambda r, p: run_static(r, p, gen, orig, K=5),
         "static_k10": lambda r, p: run_static(r, p, gen, orig, K=10),
@@ -131,6 +135,11 @@ def run(dataset: str, backend: str) -> None:
         "abrag_tuned": lambda r, p: run_adaptive(r, p, gen, orig, tau=taus["abrag_tuned"]),
         "gabrag": lambda r, p: run_adaptive(r, p, gen, fused, tau=taus["gabrag"]),
         "gabrag_free": lambda r, p: run_adaptive(r, p, gen, fused, tau=taus["gabrag_free"]),
+        # extension: return the highest-confidence visited answer instead of the last one
+        "abrag_best": lambda r, p: run_adaptive(r, p, gen, orig, tau=taus["abrag_best"], select_best=True),
+        "abrag_tuned_best": lambda r, p: run_adaptive(r, p, gen, orig, tau=taus["abrag_tuned_best"], select_best=True),
+        "gabrag_best": lambda r, p: run_adaptive(r, p, gen, fused, tau=taus["gabrag_best"], select_best=True),
+        "gabrag_free_best": lambda r, p: run_adaptive(r, p, gen, fused, tau=taus["gabrag_free_best"], select_best=True),
     }
     n_calls = len(rows) * CONFIG["T_max"]
     print(f"[{dataset}/{backend}] test questions: {len(rows)}; worst-case LLM calls per adaptive "

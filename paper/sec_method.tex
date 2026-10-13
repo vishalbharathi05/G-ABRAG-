@@ -1,0 +1,112 @@
+% ---------------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Adaptive retrieval.} Retrieval-augmented generation (RAG) conditions a generator on
+retrieved passages~\cite{lewis2020rag}. Several systems decide \emph{when} or \emph{how much}
+to retrieve. FLARE triggers retrieval when the next sentence contains low-probability
+tokens~\cite{jiang2023flare}; DRAGIN refines this trigger with attention-based information
+needs~\cite{su2024dragin}; Self-RAG fine-tunes the generator to emit retrieval and critique
+tokens~\cite{asai2023selfrag}; Adaptive-RAG trains a classifier that routes a question to a
+no-, single- or multi-step strategy~\cite{jeong2024adaptiverag}. AB-RAG~\cite{kamthan2026abrag}
+differs in being training-free at the level of the language model and in exposing an explicit
+budget. We keep both properties: our only fitted component is a seven-parameter logistic model on
+top of frozen signals.
+
+\textbf{Confidence of language models.} Token likelihoods, agreement among sampled answers
+(self-consistency)~\cite{wang2023selfconsistency}, entropy over meaning
+clusters~\cite{kuhn2023semantic} and a model's own judgement of its
+answer~\cite{kadavath2022know} are common correctness predictors. They measure the model's
+certainty, not whether the answer is supported by the retrieved text; the two can diverge when
+the model answers from memory or copies a distractor.
+
+\textbf{Grounding and attribution.} Natural-language-inference (NLI) models are widely used to
+test whether a text is supported by a source, for summaries~\cite{laban2022summac}, for factual
+consistency across tasks~\cite{honovich2022true} and for the citations of generative search
+engines~\cite{liu2023verifiability}. These studies score sentences or documents. Short factoid
+answers are a harder input for NLI because the hypothesis must be synthesised from a question
+and a few words; Section~\ref{sec:analysis} shows that this matters.
+
+\textbf{Selective prediction and calibration.} A system that may abstain is evaluated by its
+risk--coverage trade-off~\cite{geifman2017selective}; for question answering, a small calibrator
+trained on held-out data beats raw model probabilities~\cite{kamath2020selective}. Calibration
+itself is usually measured by the expected calibration error~\cite{guo2017calibration}. Our fusion
+is such a calibrator, and we evaluate it with these tools.
+
+% ---------------------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+
+\subsection{AB-RAG in brief}
+For a question $q$, AB-RAG ranks a candidate pool once: the top-20 BM25~\cite{robertson2009bm25}
+and top-20 dense (\texttt{bge-large-en-v1.5}~\cite{xiao2024bge}) passages are merged by reciprocal
+rank fusion with $k{=}60$~\cite{cormack2009rrf} and re-scored by a MiniLM
+cross-encoder~\cite{wang2020minilm,nogueira2019passage}. At iteration $t$ the evidence
+$E_K=\{e_1,\dots,e_K\}$ is the top $K = 5t$ passages, with reranker scores $r_1,\dots,r_K$; the
+generator returns an answer $a$, and a confidence
+\begin{equation}
+c = \mathrm{clip}_{[0,1]}\!\left(\alpha S_1 + \beta S_2 + \gamma S_3\right)
+\label{eq:hand}
+\end{equation}
+decides whether to stop ($c \ge \tau$), with at most $T_{\max}{=}3$ iterations. $S_1$ is the mean
+token probability of $a$ (or the agreement rate of three samples when probabilities are hidden);
+$S_2 = \tfrac12\bigl(1+\cos(\phi(a), \overline{\phi(E_K)})\bigr)$ compares the answer embedding with the
+mean evidence embedding; $S_3$ is the variance of the min--max normalised $r_i$. The paper sets
+$(\alpha,\beta,\gamma)=(0.7,0.05,0.25)$ and $\tau=0.6$ by hand.
+
+\subsection{Grounding signal $S_2^{*}$}
+$S_2$ compares a two-word answer with whole passages. We replace it with two signals that
+operate at the granularity of the answer.
+
+\textbf{Lexical grounding.} Let $\tilde a$ be the answer after SQuAD
+normalisation~\cite{rajpurkar2016squad}, with $|\tilde a|$ tokens, and let $W_w(e)$ be the set of
+all windows of $w$ consecutive tokens of the normalised passage $e$. We define
+\begin{equation}
+g_{\mathrm{lex}} = \max_{e \in E_K}\;\max_{w \in \{|\tilde a|,\dots,|\tilde a|+2\}}\;\max_{s \in W_w(e)} \mathrm{F1}(\tilde a, s),
+\label{eq:glex}
+\end{equation}
+the best token-F1 between the answer and any span of about its own length, and the binary
+$x_{\mathrm{exact}}=\mathbb{1}[\tilde a \text{ occurs verbatim in some } e]$. Both need no model and run in
+time linear in the evidence length.
+
+\textbf{NLI grounding.} With a small cross-encoder NLI model
+(\texttt{nli-deberta-v3-small}~\cite{he2023debertav3,reimers2019sbert}) we score each passage as a
+premise against the hypothesis $h(q,a)=$ ``\textit{The answer to the question `$q$' is $a$.}''
+\begin{equation}
+g_{\mathrm{nli}} = \max_{e \in E_K} P_{\mathrm{NLI}}\bigl(\text{entailment} \mid e,\; h(q,a)\bigr).
+\label{eq:gnli}
+\end{equation}
+Premises are truncated to 400 tokens and the $K$ pairs form one batch. The grounding signal is
+$S_2^{*} = \tfrac12 g_{\mathrm{lex}} + \tfrac12 g_{\mathrm{nli}}$.
+
+\subsection{Calibrated fusion}
+We replace Eq.~\eqref{eq:hand} with a logistic model on the feature vector
+$\mathbf{x}=[S_1, S_2^{*}, S_3, g_{\mathrm{lex}}, g_{\mathrm{nli}}, x_{\mathrm{exact}}, K]$:
+\begin{equation}
+\hat p(\text{correct}\mid \mathbf{x}) = \sigma\Bigl(b + \textstyle\sum_j w_j\,\tfrac{x_j-\mu_j}{\sigma_j}\Bigr),
+\label{eq:fusion}
+\end{equation}
+trained with an $L_2$ penalty to predict whether the answer is an exact match. The model has seven
+weights and a bias. \emph{Protocol.} Questions, never iterations, are split into 40\% dev and 60\%
+test with a fixed seed. The model is fitted on the dev iterations; the regularisation strength is
+chosen by five-fold cross-validation grouped by question. The threshold $\tau$ is then chosen on
+\emph{cross-fitted} dev predictions as the value that maximises dev EM subject to using no more
+iterations on average than AB-RAG does on dev (the ``iso-cost'' point); weights and $\tau$ are
+frozen before the test questions are touched. Algorithm~\ref{alg:gabrag} gives the loop; it
+differs from AB-RAG only in the confidence line.
+
+\begin{algorithm}[t]
+\caption{G-ABRAG (changes to AB-RAG in \textcolor{blue}{blue})}
+\label{alg:gabrag}
+\begin{algorithmic}[1]
+\Require question $q$, reranked pool $P$, generator $G$, \textcolor{blue}{fusion $(\mathbf{w},b)$, threshold $\tau$ from dev}
+\State $t \gets 1$;\; $K \gets 5$
+\Loop
+  \State $E_K \gets$ top-$K$ of $P$;\quad $a \gets G(q, E_K)$
+  \State compute $S_1$, $S_3$ \textcolor{blue}{and $g_{\mathrm{lex}}$, $x_{\mathrm{exact}}$, $g_{\mathrm{nli}}$, $S_2^{*}$}
+  \State \textcolor{blue}{$c \gets \hat p(\text{correct} \mid \mathbf{x})$ by Eq.~\eqref{eq:fusion}}
+  \If{$c \ge \tau$ \textbf{or} $t = T_{\max}$} \Return $(a, c)$ \EndIf
+  \State $K \gets K + 5$;\; $t \gets t + 1$
+\EndLoop
+\end{algorithmic}
+\end{algorithm}

@@ -49,3 +49,13 @@ def test_choose_tau_respects_cost_constraint():
     assert choose_tau(ts, conf, max_avg_iters=1.75)["EM"] == 25.0   # EM 50 would cost 2.0 iterations
     mid = choose_tau(ts, conf, max_avg_iters=2.0)
     assert mid["avg_iters"] <= 2.0 and mid["EM"] == 50.0
+
+
+def test_best_answer_selection_matches_definition():
+    ts = _ts()
+    conf = np.array([[0.5, 0.2, 0.3], [0.1, 0.3, 0.2], [0.4, 0.4, 0.4], [0.9, 0.1, 0.1]])
+    o = policy(ts, conf, 0.6, select="best")
+    assert o["stop"].tolist() == [2, 2, 2, 0]            # stopping (and cost) unchanged
+    assert o["chosen"].tolist() == [0, 1, 0, 0]          # highest visited confidence, ties -> earliest
+    assert o["correct"].tolist() == [1, 1, 0, 0] and o["iters"].tolist() == [3, 3, 3, 1]
+    assert o["conf"].tolist() == [0.5, 0.3, 0.4, 0.9]

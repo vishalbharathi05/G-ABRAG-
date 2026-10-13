@@ -84,7 +84,11 @@ def fit_complete(name: str) -> dict:
     taus = {}
     for v in conf_dev:
         taus[v] = {"iso_cost": choose_tau(dev, conf_dev[v], max_avg_iters=ref_dev["avg_iters"]),
-                   "free": choose_tau(dev, conf_dev[v])}
+                   "free": choose_tau(dev, conf_dev[v]),
+                   # "best" = return the highest-confidence visited answer instead of the last one
+                   "iso_cost_best": choose_tau(dev, conf_dev[v], max_avg_iters=ref_dev["avg_iters"],
+                                               select="best"),
+                   "free_best": choose_tau(dev, conf_dev[v], select="best")}
     taus["hand"]["original"] = {"tau": CONFIG["tau"], "EM": ref_dev["EM"], "F1": ref_dev["F1"],
                                 "avg_iters": ref_dev["avg_iters"]}
 
@@ -106,8 +110,20 @@ def fit_complete(name: str) -> dict:
         oof = crossfit_predict(all_rows, all_y, all_g, LEARNED_VARIANTS[v][0])
         crossfit[v] = quality(oof, all_y)
 
+    # S2* = 0.5*g_lex + 0.5*g_nli is an exact linear combination of two other features, so the
+    # individual weights of {S2*, g_lex, g_nli} are not identified. Folding the S2* weight back
+    # into its two components gives the identified ("effective") weights reported in the paper.
+    gj = models["gabrag"].to_json()
+    raw, sd = gj["coef_raw"], dict(zip(gj["features"], gj["scale"]))
+    eff_raw = {"S1": raw["S1"], "S3": raw["S3"], "K": raw["K"], "exact": raw["exact"],
+               "g_lex": raw["g_lex"] + CONFIG["s2star_w_lex"] * raw["S2star"],
+               "g_nli": raw["g_nli"] + CONFIG["s2star_w_nli"] * raw["S2star"]}
+    effective = {"raw": eff_raw, "standardized": {k: v * sd[k] for k, v in eff_raw.items()},
+                 "note": "weight of S2* folded into g_lex and g_nli; standardized = raw * feature sd on dev"}
+
     out = {
         "trace": name, "dataset": dataset, "backend": backend,
+        "gabrag_effective_weights": effective,
         "model": CONFIG["backends"][backend]["model"],
         "n_questions": ts.n, "n_dev": dev.n, "n_test": test.n,
         "split": {"dev_frac": CONFIG["dev_frac"], "seed": CONFIG["seed"], "unit": "question"},

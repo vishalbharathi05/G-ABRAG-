@@ -78,3 +78,13 @@ def test_baseline_hyperparameters_are_inherited():
     assert (CONFIG["alpha"], CONFIG["beta"], CONFIG["gamma"]) == (0.7, 0.05, 0.25)
     assert (CONFIG["tau"], CONFIG["T_max"], CONFIG["rerank_topk"], CONFIG["k_step"]) == (0.6, 3, 5, 5)
     assert CONFIG["seed"] == 42
+
+
+def test_select_best_returns_highest_confidence_visited_answer():
+    rec = run_adaptive(ROW, POOL, _Gen(), _conf_seq([0.5, 0.2, 0.3]), tau=0.6, select_best=True)
+    assert rec["iterations_used"] == 3 and rec["final_K"] == 15          # cost is unchanged
+    assert rec["pred_answer"] == "K5" and rec["answer_from_K"] == 5 and rec["final_confidence"] == 0.5
+    last = run_adaptive(ROW, POOL, _Gen(), _conf_seq([0.5, 0.2, 0.3]), tau=0.6)
+    assert last["pred_answer"] == "K15" and last["final_confidence"] == 0.3
+    tie = run_adaptive(ROW, POOL, _Gen(), _conf_seq([0.4, 0.4, 0.4]), tau=0.6, select_best=True)
+    assert tie["pred_answer"] == "K5"                                    # ties -> earliest

@@ -101,15 +101,28 @@ def stop_index(conf: np.ndarray, tau: float) -> np.ndarray:
     return np.where(hit.any(axis=1), first, conf.shape[1] - 1)
 
 
-def outcome(ts: TraceSet, stop: np.ndarray, conf: np.ndarray | None = None) -> dict:
-    """Per-question outcome arrays of a policy that stops at iteration index `stop`."""
+def best_index(conf: np.ndarray, stop: np.ndarray) -> np.ndarray:
+    """Index of the highest-confidence iteration among those visited (ties -> earliest)."""
+    visited = np.arange(conf.shape[1])[None, :] <= stop[:, None]
+    return np.where(visited, conf, -np.inf).argmax(axis=1)
+
+
+def outcome(ts: TraceSet, stop: np.ndarray, conf: np.ndarray | None = None,
+            chosen: np.ndarray | None = None) -> dict:
+    """
+    Per-question outcome arrays of a policy that stops at iteration index `stop` and
+    returns the answer of iteration `chosen` (default: the last one, as in AB-RAG).
+    Cost is always that of all visited iterations.
+    """
     r = np.arange(ts.n)
+    chosen = stop if chosen is None else chosen
     cum = lambda a: np.cumsum(a, axis=1)[r, stop]
-    out = {"stop": stop, "iters": stop + 1, "correct": ts.correct[r, stop], "f1": ts.f1[r, stop],
+    out = {"stop": stop, "chosen": chosen, "iters": stop + 1,
+           "correct": ts.correct[r, chosen], "f1": ts.f1[r, chosen],
            "prompt_tokens": cum(ts.prompt_tokens), "new_tokens": cum(ts.new_tokens),
            "gen_latency": cum(ts.gen_latency), "llm_calls": stop + 1}
     if conf is not None:
-        out["conf"] = conf[r, stop]
+        out["conf"] = conf[r, chosen]
     return out
 
 
@@ -128,8 +141,13 @@ def summarize(o: dict, n_bins: int | None = None) -> dict:
     return s
 
 
-def policy(ts: TraceSet, conf: np.ndarray, tau: float) -> dict:
-    return outcome(ts, stop_index(conf, tau), conf)
+def policy(ts: TraceSet, conf: np.ndarray, tau: float, select: str = "last") -> dict:
+    """
+    select = "last": return the answer of the stopping iteration (AB-RAG behaviour).
+    select = "best": return the highest-confidence answer among the visited iterations.
+    """
+    stop = stop_index(conf, tau)
+    return outcome(ts, stop, conf, best_index(conf, stop) if select == "best" else None)
 
 
 def static(ts: TraceSet, t: int, conf: np.ndarray | None = None) -> dict:
@@ -147,24 +165,26 @@ def tau_grid() -> np.ndarray:
     return np.round(np.arange(0.0, 1.0 + step / 2, step), 4)
 
 
-def sweep(ts: TraceSet, conf: np.ndarray, taus: Sequence[float] | None = None) -> list[dict]:
+def sweep(ts: TraceSet, conf: np.ndarray, taus: Sequence[float] | None = None,
+          select: str = "last") -> list[dict]:
     taus = tau_grid() if taus is None else taus
     out = []
     for tau in taus:
-        o = policy(ts, conf, float(tau))
+        o = policy(ts, conf, float(tau), select)
         out.append({"tau": float(tau), "EM": float(100 * o["correct"].mean()),
                     "F1": float(100 * o["f1"].mean()), "avg_iters": float(o["iters"].mean())})
     return out
 
 
-def choose_tau(ts: TraceSet, conf: np.ndarray, max_avg_iters: float | None = None) -> dict:
+def choose_tau(ts: TraceSet, conf: np.ndarray, max_avg_iters: float | None = None,
+               select: str = "last") -> dict:
     """
     tau maximising EM on `ts` (a DEV set), optionally subject to avg_iters <= max_avg_iters.
     Ties: fewer iterations first, then the smaller tau. tau = 0 (always stop at K0) is
     always feasible.
     """
     best = None
-    for s in sweep(ts, conf):
+    for s in sweep(ts, conf, select=select):
         if max_avg_iters is not None and s["avg_iters"] > max_avg_iters + 1e-12:
             continue
         key = (-s["EM"], s["avg_iters"], s["tau"])

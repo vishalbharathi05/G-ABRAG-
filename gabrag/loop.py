@@ -45,8 +45,12 @@ def _step(question: str, pool: Pool, K: int, t: int, generator: _Generator,
 
 def run_adaptive(row: dict, pool: Pool, generator: _Generator, confidence_fn: ConfidenceFn,
                  tau: float, T_max: int | None = None, k0: int | None = None,
-                 k_step: int | None = None) -> dict:
-    """Run the budgeted loop for one question and return the record with its full trace."""
+                 k_step: int | None = None, select_best: bool = False) -> dict:
+    """
+    Run the budgeted loop for one question and return the record with its full trace.
+    select_best=False returns the answer of the stopping iteration (AB-RAG behaviour);
+    select_best=True returns the highest-confidence answer among the visited iterations.
+    """
     T_max = CONFIG["T_max"] if T_max is None else T_max
     K = CONFIG["rerank_topk"] if k0 is None else k0
     k_step = CONFIG["k_step"] if k_step is None else k_step
@@ -63,9 +67,13 @@ def run_adaptive(row: dict, pool: Pool, generator: _Generator, confidence_fn: Co
         t += 1
         K += k_step
     last = trace[-1]
+    pick = last
+    if select_best:
+        # highest confidence; ties -> earliest iteration; NaN never wins
+        pick = max(trace, key=lambda s: (s["conf"] if s["conf"] == s["conf"] else float("-inf"), -s["t"]))
     return {
         "qid": row["qid"], "question": q, "gold_answer": row["answer"],
-        "pred_answer": last["answer"], "final_confidence": last["conf"],
+        "pred_answer": pick["answer"], "final_confidence": pick["conf"], "answer_from_K": pick["K"],
         "iterations_used": last["t"], "final_K": last["K"], "stop_reason": reason,
         "retrieval_latency_s": pool.latency_s,
         "n_llm_calls": sum(s["n_llm_calls"] or 0 for s in trace),
