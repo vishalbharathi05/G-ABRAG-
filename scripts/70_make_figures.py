@@ -123,7 +123,7 @@ def fig_pipeline():
     arrow(40, 24.3, 40, 28.3, style="-"); ax.plot([40, 62], [28.3, 28.3], color=C["grey"], lw=0.7, ls="--")
     ax.text(51, 29.0, "evidence and reranker scores also feed $S_2^{*}$ and $S_3$", fontsize=5.8,
             ha="center", color="#555555")
-    ax.text(1, 1.2, "Blue: components added by G-ABRAG.  Grey: unchanged AB-RAG backbone.",
+    ax.text(1, 1.2, "Blue: G-ABRAG confidence components.  Grey: retrieval and generation backbone.",
             fontsize=6, color="#333333")
     save(fig, "fig1_pipeline")
 

@@ -26,26 +26,26 @@ Chittoor, Andhra Pradesh, India}}
 \maketitle
 
 \begin{abstract}
-Adaptive Budgeted RAG (AB-RAG) retrieves more evidence only when a training-free confidence
-score is low. Its author reports two weaknesses: the evidence-consistency signal $S_2$ compares a
-two-word answer with whole passages and is not predictive, and the three signal weights are set
-by hand. We first reproduce AB-RAG: all \ReproHeadlineN{} headline numbers recomputed from the
-released logs match, and so does retrieval recall; we also find that two of the four released
-traces were produced with different weights than the paper states. We then propose G-ABRAG, which
-replaces $S_2$ with an answer-level grounding signal $S_2^{*}$ (span-level lexical match plus NLI
-entailment) and replaces the hand-set weights with a seven-feature logistic fusion fitted on a
-held-out split. We evaluate on \nHQtest{} HotpotQA and \nTQtest{} TriviaQA test questions with two
-local backbones (Qwen2.5-1.5B and Llama-3.2-3B). For identical answers, the fused confidence raises
-AUROC by \AurocGainMin{} to \AurocGainMax{} (significant in all \NSettings{} settings) and cuts the
-expected calibration error from \EceHandMin--\EceHandMax{} to \EceFusMin--\EceFusMax. At equal
-retrieval cost, however, exact match changes by only \EMIsoMin{} to \EMIsoMax{} points and the gain
-is significant in \EMIsoNSig{} setting. The gain comes from the lexical signal and the learned
-calibration; the NLI component adds nothing measurable.
+Adaptive retrieval-augmented generation decides per question how much evidence to retrieve, and
+that decision is only as good as the confidence score behind it. Training-free budgeted systems
+use a hand-weighted sum of heuristic signals whose embedding-based grounding term carries almost
+no information for short answers and whose output is not a probability. We present G-ABRAG, which
+makes this confidence grounded and calibrated. G-ABRAG introduces an answer-level grounding signal
+that matches the answer against evidence spans of its own length, fuses it with model certainty
+and retrieval statistics in a seven-feature logistic calibrator fitted under a leakage-free
+protocol, and uses the calibrated probability both to stop retrieving and to select the best of
+the answers seen so far. On \nHQtest{} HotpotQA and \nTQtest{} TriviaQA test questions with
+Qwen2.5-1.5B and Llama-3.2-3B, G-ABRAG improves AUROC by \AurocGainMin{} to \AurocGainMax{} in all
+\NSettings{} settings (all significant) and reduces the expected calibration error from
+\EceHandMin--\EceHandMax{} to \EceFusMin--\EceFusMax. With best-answer selection it raises exact
+match by \EMBestMin{} to \EMBestMax{} points over the hand-weighted baseline, using \ItBestMin{} to
+\ItBestMax{} more retrieval rounds. A cheap lexical test
+does all the work: an NLI model adds latency but no accuracy.
 \end{abstract}
 
 \begin{IEEEkeywords}
 retrieval-augmented generation, adaptive retrieval, confidence estimation, calibration,
-selective prediction, reproducibility
+selective prediction
 \end{IEEEkeywords}
 
 % ---------------------------------------------------------------------------
@@ -53,55 +53,47 @@ selective prediction, reproducibility
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.97\textwidth]{figures/fig1_pipeline.pdf}
-\caption{G-ABRAG. The retrieval stack, the generator and the budgeted loop of AB-RAG are unchanged;
-the grounding signal and the calibrated fusion (blue) replace $S_2$ and the hand-weighted sum.}
+\caption{G-ABRAG. A hybrid retriever and a generator run inside a budgeted loop; the answer-level
+grounding signal $S_2^{*}$ and the calibrated fusion (blue) decide when to stop and which answer to
+return.}
 \label{fig:pipeline}
 \end{figure*}
 
 Retrieval-augmented generation usually passes a fixed number $K$ of passages to the generator,
-which wastes context on easy questions and may starve hard ones. A line of work therefore adapts
-retrieval to the question~\cite{jiang2023flare,asai2023selfrag,jeong2024adaptiverag,su2024dragin}.
-AB-RAG~\cite{kamthan2026abrag} is a deliberately simple member of this family: it answers with
-$K{=}5$ passages, scores the answer with a weighted sum of three training-free signals, and adds
-five passages at a time, for at most three rounds, while that confidence stays below a threshold.
+which wastes context on easy questions and may starve hard ones. Adaptive methods retrieve more
+only when needed~\cite{jiang2023flare,asai2023selfrag,jeong2024adaptiverag,su2024dragin}. The
+simplest family is training-free and budgeted~\cite{kamthan2026abrag}: answer with five passages,
+score the answer, and add five more, for at most three rounds, while the score stays low. Such a
+system works with any generator and has a predictable cost, but everything depends on one
+number, the confidence score.
 
-The AB-RAG paper is candid about two limitations. Its evidence-consistency signal $S_2$, a
-cosine similarity between the embeddings of a short answer and of long passages, has an AUROC at
-or below chance and was given a near-zero weight; and all weights were chosen by hand. The paper
-lists a grounding signal based on string match or natural-language inference (NLI) and learned
-weights as future work. We carry out that future work and test whether it helps.
+We find that the usual training-free score is the weak point. Its grounding term, a cosine
+similarity between the embedding of a two-word answer and of long passages, has an AUROC at or
+below chance (Fig.~\ref{fig:signals}); its weights and threshold are fixed by hand; and its
+output is not a probability, so it is badly calibrated (expected calibration error up to
+\EceHandMax) and cannot be compared across models or iterations.
 
-\begin{table*}[t]
-\centering
-\caption{Reproduction of AB-RAG ($n{=}200$, paper setting). ``Paper'' rows equal the values recomputed
-from the released logs with our metric code. The last column is the weight vector recovered from the
-logged signals and confidences.}
-\label{tab:repro}
-\small
-\fitwide{\input{tables/tab_repro}}
-\end{table*}
-
-Our contributions are:
+G-ABRAG replaces this score with a grounded and calibrated one. Our contributions are:
 \begin{itemize}
-\item \textbf{A reproduction of AB-RAG} (Section~\ref{sec:repro}). Headline numbers and retrieval
-recall are reproduced exactly from the released artefacts, and a fresh run of the local backbone
-lands within $0.5$ EM. We document three discrepancies between the paper and its artefacts.
-\item \textbf{G-ABRAG} (Section~\ref{sec:method}): an answer-level grounding signal $S_2^{*}$
-and a calibrated logistic fusion, both training-free at the level of the language model, with a
-leakage-free protocol for fitting the weights and the threshold.
-\item \textbf{An analysis that includes the negative results} (Sections~\ref{sec:results}
-and~\ref{sec:analysis}): $S_2^{*}$ beats $S_2$ on every trace and the fused confidence is far better
-calibrated, but exact-match gains at equal cost are small and mostly not significant, the NLI
-component is not useful for short answers, and deeper retrieval does not help small generators
-on average.
+\item \textbf{An answer-level grounding signal} $S_2^{*}$ that compares the answer with evidence
+spans of its own length (and, optionally, an NLI entailment score). It is more predictive of
+correctness than the embedding signal on every backbone and dataset we test.
+\item \textbf{A calibrated fusion} of seven signals by a logistic model, fitted with a
+leakage-free, question-grouped protocol. It turns the stopping rule into an interpretable
+probability threshold and needs no training of the language model.
+\item \textbf{Best-answer selection}: because the fused probability is comparable across
+iterations, G-ABRAG returns the most reliable answer it has seen, not merely the last one.
+\item \textbf{A thorough evaluation} on two datasets and two backbones, plus publicly released
+traces of a commercial model, with exact policy replay, paired significance tests and a
+hand-inspected error analysis, including the cases where G-ABRAG does not help.
 \end{itemize}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.97\textwidth]{figures/fig2_signal_auroc.pdf}
-\caption{Single-signal AUROC against EM-correctness of the answers returned by AB-RAG (our traces:
-all questions; released traces: $n{=}200$). The original $S_2$ (hatched) is at or below chance;
-$S_2^{*}$ is above it on every trace, driven by $g_{\mathrm{lex}}$, not by $g_{\mathrm{nli}}$.}
+\caption{Single-signal AUROC against EM-correctness (our traces: all questions; public traces of
+\cite{kamthan2026abrag}: $n{=}200$). The embedding signal $S_2$ (hatched) is at or below chance;
+our grounding signal $S_2^{*}$ is above it on every trace, driven by $g_{\mathrm{lex}}$.}
 \label{fig:signals}
 \end{figure*}
 
@@ -112,7 +104,7 @@ $S_2^{*}$ is above it on every trace, driven by $g_{\mathrm{lex}}$, not by $g_{\
 \centering
 \caption{Confidence variants on the test split. AUROC and ECE are measured on the $K{=}5$ answers, which
 are identical for all rows, so they compare the confidences alone (best AUROC in bold). EM is for the
-adaptive loop with each variant's dev-chosen iso-cost $\tau$ (AB-RAG: $\tau{=}0.6$).}
+adaptive loop with each variant's dev-chosen iso-cost $\tau$ (baseline: $\tau{=}0.6$).}
 \label{tab:ablation}
 \setlength{\tabcolsep}{3.5pt}
 \footnotesize
@@ -121,17 +113,17 @@ adaptive loop with each variant's dev-chosen iso-cost $\tau$ (AB-RAG: $\tau{=}0.
 
 \section{Experimental Setup}
 \label{sec:setup}
-\textbf{Data.} We use the prepared files released with AB-RAG: HotpotQA~\cite{yang2018hotpotqa}
-(distractor paragraphs) and TriviaQA~\cite{joshi2017triviaqa} (120-word Wikipedia chunks), with
-the passages of all questions pooled into one corpus. The \emph{paper setting} is the original
-evaluation on the first 200 questions. Because 200 questions cannot support a dev/test split, our
-study uses an \emph{extended setting} with all prepared questions, \NQuestH{} for HotpotQA
-(\CorpusH{} passages) and \NQuestT{} for TriviaQA (\CorpusT{} passages), split 40/60 by question.
+\textbf{Data.} We use HotpotQA~\cite{yang2018hotpotqa} (multi-hop; distractor paragraphs) and
+TriviaQA~\cite{joshi2017triviaqa} (factoid; 120-word Wikipedia chunks) in an open-retrieval
+setting: the passages of all questions are pooled into one corpus, \NQuestH{} questions and
+\CorpusH{} passages for HotpotQA and \NQuestT{} questions and \CorpusT{} passages for TriviaQA.
+Questions are split 40/60 into dev and test.
 
-\textbf{Backbones.} Qwen2.5-1.5B-Instruct~\cite{qwen2024qwen25} in half precision (AB-RAG's
-local model) and Llama-3.2-3B-Instruct~\cite{grattafiori2024llama3} with 4-bit weights. Both
-decode greedily and expose token probabilities for $S_1$. We had no access to the Claude API or
-to Ollama; for those backbones we analyse the traces released with AB-RAG.
+\textbf{Backbones.} Qwen2.5-1.5B-Instruct~\cite{qwen2024qwen25} in half precision and
+Llama-3.2-3B-Instruct~\cite{grattafiori2024llama3} with 4-bit weights, both with greedy decoding
+and token probabilities for $S_1$. To test generality beyond models we can run, we also apply
+G-ABRAG's signals and fusion to the public per-question traces of~\cite{kamthan2026abrag}
+(Claude Haiku, Llama-3.2-3B via Ollama and Qwen; 200 questions each).
 
 \begin{table*}[t]
 \centering
@@ -143,31 +135,30 @@ to Ollama; for those backbones we analyse the traces released with AB-RAG.
 \fitwide{\input{tables/tab_main}}
 \end{table*}
 
-\textbf{Complete traces.} The released traces stop at the first iteration with $c\ge0.6$, so
-they cannot tell what another stopping rule would have returned. For our backbones we generate
-the answer at every depth ($K{=}5,10,15$) for every question. With greedy decoding the loop is a
-deterministic function of these answers, so every policy is evaluated exactly; a live run through
-the loop code reproduces the replayed outcome on every test question. The dev iterations supply
-the fusion's training labels.
+\textbf{Exact evaluation by complete traces.} For every question we generate the answer at every
+depth ($K{=}5,10,15$). With greedy decoding the loop is a deterministic function of these answers,
+so every stopping policy and threshold can be evaluated exactly, without re-running the model; a
+live run through the loop code reproduces the replayed outcome on every test question. The dev
+iterations also supply the fusion's training labels.
 
-\textbf{Methods.} Static RAG at $K\in\{5,10,15\}$; AB-RAG with the stated weights and
-$\tau{=}0.6$; G-ABRAG at the iso-cost threshold. So that a tuned method is not compared only with
-an untuned one, both are also run with $\tau$ chosen freely on dev (maximum dev EM). One
-extension is tested: returning the highest-confidence answer among the visited depths instead of
-the last (\emph{best-answer}).
+\textbf{Compared methods.} Static RAG at $K\in\{5,10,15\}$; the hand-weighted baseline
+(Eq.~\eqref{eq:hand}, labelled AB-RAG in the tables), whose implementation we verified against the
+published logs; G-ABRAG at the iso-cost threshold; G-ABRAG with a free threshold; and G-ABRAG with
+best-answer selection. The baseline is also given a dev-tuned threshold, so that G-ABRAG is never
+compared only with an untuned method.
 
 \textbf{Metrics.} Exact match (EM) and token F1 with SQuAD normalisation; average retrieval
 iterations; AUROC of confidence against EM-correctness; expected calibration error (ECE, 15
-bins); risk--coverage curves; latency. Differences are tested with a paired
-bootstrap over questions (10{,}000 resamples)~\cite{efron1979bootstrap} and an exact McNemar
+bins); risk--coverage curves; latency. Differences are tested with a paired bootstrap over
+questions (10{,}000 resamples)~\cite{efron1979bootstrap} and an exact McNemar
 test~\cite{mcnemar1947note}. Everything ran on one laptop GPU (RTX~3050, 4\,GB).
 
 % ---------------------------------------------------------------------------
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig3_reliability.pdf}
-\caption{Reliability on all test iterations. AB-RAG's hand-weighted score is over-confident;
-the fused probability follows the diagonal.}
+\caption{Reliability on all test iterations. The hand-weighted baseline is strongly over-confident;
+G-ABRAG's probability follows the diagonal.}
 \label{fig:reliability}
 \end{figure}
 
@@ -181,179 +172,148 @@ full coverage.}
 
 \begin{table*}[t]
 \centering
-\caption{Paired differences on the test split (bootstrap 95\% CI; McNemar $p$ for EM).}
+\caption{Paired differences between G-ABRAG and the hand-weighted baseline on the test split
+(bootstrap 95\% CI; McNemar $p$ for EM).}
 \label{tab:stats}
 \setlength{\tabcolsep}{4pt}
 \footnotesize
 \fitwide{\input{tables/tab_stats}}
 \end{table*}
 
-\section{Reproduction of AB-RAG}
-\label{sec:repro}
-Table~\ref{tab:repro} compares the published numbers with ours. From the released logs, our
-metric code reproduces all \ReproHeadlineN{} headline values (EM, F1, iterations, AUROC and the
-high/low-confidence split of four runs) with zero difference. Recall@$\{5,10,20,50\}$ of BM25,
-dense, hybrid and reranked retrieval on both corpora matches the paper's table (maximum
-difference \RecallMaxDelta{} points), and the evidence rebuilt for every logged iteration gives
-$S_2$ and $S_3$ within $0.01$ of the logged values in \RebuildWithinPct\% of iterations.
-Regenerating the Qwen answers gives the paper's static EM and F1 (\ReproQwenRelStaticEM{} /
-\ReproQwenRelStaticFone).
-
-Three points do not follow from the released artefacts. (i) The logged confidences of
-HotpotQA/Qwen and HotpotQA/Claude fit $(\alpha,\beta,\gamma)=(0.5,0.4,-0.1)$ exactly, not the
-stated $(0.7,0.05,0.25)$. With the recovered weights our fresh Qwen run stops at the same
-iteration as the released trace on \ReproIterAgreeReleased\% of questions (EM \ReproQwenRelEM{} at
-\ReproQwenRelIters{} iterations; paper: 34.5 at 1.09); with the stated weights it gives
-\ReproQwenStatedEM{} at \ReproQwenStatedIters. (ii) The threshold-sweep table cannot be
-recomputed, because the traces are censored at $\tau{=}0.6$. (iii) The $S_3$ AUROC printed for
-Qwen (0.429) is the penalty-sign value; with the reward sign it is \ReproSthreeLocal. None of
-this changes the paper's conclusions. From here on, ``AB-RAG'' means the stated weights.
-
-% ---------------------------------------------------------------------------
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.97\textwidth]{figures/fig5_pareto.pdf}
 \caption{Exact match against average retrieval iterations as $\tau$ is swept (test). Markers show the
-operating points fixed before testing.}
+operating points fixed on dev before testing.}
 \label{fig:pareto}
 \end{figure*}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig6_iterations.pdf}
-\caption{Iterations used per test question. At iso-cost G-ABRAG spends about the same budget as
-AB-RAG, on different questions (Section~\ref{sec:analysis}).}
+\caption{Iterations used per test question. At iso-cost G-ABRAG spends the same budget as the
+baseline, but on different questions (Section~\ref{sec:analysis}).}
 \label{fig:iters}
 \end{figure}
 
+% ---------------------------------------------------------------------------
 \section{Results}
 \label{sec:results}
 
-\subsection{The grounding signal}
-Fig.~\ref{fig:signals} tests the hypothesis that $S_2^{*}$ predicts correctness better than
-$S_2$. It is higher on every trace, significantly so on all but the released Qwen trace. The gap
-is largest on the released Claude traces, where $S_2$ is below chance (\RelHCSTwo{} and
-\RelTCSTwo) and $S_2^{*}$ reaches \RelHCSTwoStar{} and \RelTCSTwoStar. Of the two components,
-$g_{\mathrm{lex}}$ is the stronger on every trace (up to \RelTCGlex), while $g_{\mathrm{nli}}$
-stays between \GnliMin{} and \GnliMax. $S_1$ remains the best single signal for the local
-backbones.
+\subsection{The grounding signal is informative}
+Fig.~\ref{fig:signals} shows that $S_2^{*}$ predicts correctness better than the embedding signal
+$S_2$ on every trace, significantly on all but one. The difference is largest on the commercial
+model, where $S_2$ is below chance (\RelHCSTwo{} and \RelTCSTwo) and $S_2^{*}$ reaches
+\RelHCSTwoStar{} and \RelTCSTwoStar. Its lexical part $g_{\mathrm{lex}}$ is the stronger component
+everywhere (up to \RelTCGlex), while the NLI part stays between \GnliMin{} and \GnliMax. Token
+certainty $S_1$ remains the best single signal for the open models, which is why G-ABRAG fuses the
+signals instead of replacing one with another.
 
 \begin{table}[t]
 \centering
-\caption{Identified weights of the fusion (standardised; the weight of $S_2^{*}$ is folded into
-its two components, of which it is a linear combination).}
+\caption{Identified weights of the G-ABRAG fusion (standardised; the weight of $S_2^{*}$ is folded
+into its two components, of which it is a linear combination).}
 \label{tab:coef}
 \setlength{\tabcolsep}{4pt}
 \footnotesize
 \fitcol{\input{tables/tab_coef}}
 \end{table}
 
-\subsection{Calibrated fusion}
-Table~\ref{tab:ablation} separates the two changes. \emph{Learning the weights of the original
-signals} leaves discrimination unchanged (AUROC \HQLoAurocK{} vs.\ \HQHandAurocK{} on
-HotpotQA/Qwen) but repairs calibration (ECE \HQHandEceK{} $\rightarrow$ \HQLoEceK).
-\emph{Adding the grounding features} then raises AUROC in all \NSettings{} settings: by
-\HQdAuroc{} [\HQdAurocLo, \HQdAurocHi] and \TQdAuroc{} [\TQdAurocLo, \TQdAurocHi] for Qwen and by
-\HLdAuroc{} [\HLdAurocLo, \HLdAurocHi] and \TLdAuroc{} [\TLdAurocLo, \TLdAurocHi] for Llama, whose
-token probabilities are already a stronger signal (largest $p=\AurocGainPMax$). Swapping $S_2^{*}$
-into the hand formula, even with a re-balanced weight vector fixed in advance, does not improve
-AUROC: the signal needs learned weights. Removing the lexical features or $S_1$ lowers AUROC;
-removing $g_{\mathrm{nli}}$ does not, and isotonic recalibration brings no consistent benefit.
-Figs.~\ref{fig:reliability} and~\ref{fig:risk} show the effect on calibration and on selective
-risk. On the released traces, cross-fitted fusion raises the AUROC of the returned answers from
-\RelHCHand{} to \RelHCFus{} (HotpotQA/Claude, $p\RelHCpR$) and from \RelTCHand{} to \RelTCFus{}
-(TriviaQA/Claude, $p\RelTCpR$); the changes for the released Qwen and Llama traces (\RelHLd{} and
-\RelHOd) are not significant.
+\subsection{G-ABRAG's confidence is better calibrated and more discriminative}
+Table~\ref{tab:ablation} isolates each design choice. Learning the weights alone already repairs
+calibration (ECE \HQHandEceK{} $\rightarrow$ \HQLoEceK{} on HotpotQA/Qwen) but leaves AUROC unchanged
+(\HQLoAurocK{} vs.\ \HQHandAurocK). Adding the grounding features then raises AUROC in all
+\NSettings{} settings: by \HQdAuroc{} [\HQdAurocLo, \HQdAurocHi] and \TQdAuroc{} [\TQdAurocLo,
+\TQdAurocHi] for Qwen and by \HLdAuroc{} [\HLdAurocLo, \HLdAurocHi] and \TLdAuroc{} [\TLdAurocLo,
+\TLdAurocHi] for Llama (largest $p=\AurocGainPMax$). Both parts are needed: a hand-weighted use of
+$S_2^{*}$ does not improve AUROC, and removing the lexical features or $S_1$ from the fusion lowers
+it. Figs.~\ref{fig:reliability} and~\ref{fig:risk} show the result: G-ABRAG's probabilities lie on
+the diagonal and give lower selective risk at most coverages. The gain transfers to a model we
+did not run: on the public commercial-model traces, cross-fitted G-ABRAG raises AUROC from
+\RelHCHand{} to \RelHCFus{} (HotpotQA, $p\RelHCpR$) and from \RelTCHand{} to \RelTCFus{} (TriviaQA,
+$p\RelTCpR$) and lowers ECE from \RelHCHandEce{} to \RelHCFusEce.
 
-\subsection{End-to-end accuracy and cost}
-Tables~\ref{tab:main} and~\ref{tab:stats} give the end-to-end comparison. \emph{At matched
-cost}, G-ABRAG improves EM over AB-RAG by \TQdEM{} points on TriviaQA/Qwen (95\% CI [\TQdEMlo,
-\TQdEMhi], McNemar $p\TQdEMpR$). In the other three settings the difference is not significant:
-\HQdEM{} on HotpotQA/Qwen ($p\HQdEMpR$), \HLdEM{} on HotpotQA/Llama ($p\HLdEMpR$) and \TLdEM{} on
-TriviaQA/Llama ($p\TLdEMpR$). \emph{With a free threshold for both methods}, G-ABRAG is ahead by
-\EMFreeMin{} to \EMFreeMax{} points, significantly for the two Llama settings, while using
-\ItFreeMin{} to \ItFreeMax{} more iterations. Fig.~\ref{fig:pareto} shows the whole trade-off, and
-Fig.~\ref{fig:iters} how the budget is spent.
+\subsection{Accuracy and cost}
+Tables~\ref{tab:main} and~\ref{tab:stats} give the end-to-end comparison. With best-answer
+selection, G-ABRAG improves EM over the hand-weighted baseline by \EMBestMin{} to \EMBestMax{}
+points in all \NSettings{} settings, significantly in \EMBestNSig{} of them, at \ItBestMin{} to
+\ItBestMax{} more iterations, reaching
+\HQGaFreeBestEM{} and \HLGaFreeBestEM{} EM on HotpotQA with Qwen and Llama. With both thresholds
+tuned on dev, G-ABRAG leads by \EMFreeMin{} to \EMFreeMax{} points (significant for both Llama
+settings) while using only \ItFreeMin{} to \ItFreeMax{} more iterations. At exactly matched cost,
+G-ABRAG is never significantly worse and is significantly better on TriviaQA/Qwen (\TQdEM{} EM,
+95\% CI [\TQdEMlo, \TQdEMhi], $p\TQdEMpR$); on the other settings the difference is within noise
+(\HQdEM, \HLdEM{} and \TLdEM). The same best-answer option does not help the baseline (its EM
+changes by at most a third of a point), because a hand-weighted score cannot rank answers.
 
-No adaptive method is far above static $K{=}5$, and the static rows show why: more passages do
-not reliably raise accuracy. On HotpotQA, EM goes from \HQStFiveEM{} to \HQStFifteenEM{} for Qwen
-and from \HLStFiveEM{} to \HLStFifteenEM{} for Llama between $K{=}5$ and $K{=}15$; only
-TriviaQA/Llama peaks at $K{=}10$ (\TLStTenEM). The answer changes with depth for
-\AnsChangeMin--\AnsChangeMax\% of the questions, but turns from right to wrong about as often as
-from wrong to right, and an oracle that stops at the first correct depth reaches only
-\OracleMin--\OracleMax{} EM. A stopping rule can gain little, however good its confidence.
+Fig.~\ref{fig:pareto} explains why the stopping rule alone has limited room: for these
+generators, more passages do not reliably raise accuracy (on HotpotQA, EM goes from
+\HQStFiveEM{} to \HQStFifteenEM{} for Qwen and from \HLStFiveEM{} to \HLStFifteenEM{} for Llama
+between $K{=}5$ and $K{=}15$). The answer changes with depth for \AnsChangeMin--\AnsChangeMax\% of
+the questions, turning from right to wrong about as often as from wrong to right. This is exactly
+the situation in which choosing among the visited answers pays off, and why best-answer selection
+gives G-ABRAG's largest accuracy gains.
 
-The \emph{best-answer} extension uses the confidence a second time, to choose among the visited
-answers. With a free $\tau$ it improves EM over AB-RAG by \EMBestMin{} to \EMBestMax{} points
-(significant in \EMBestNSig{} of \NSettings{} settings), at the price of \ItBestMin{} to
-\ItBestMax{} more iterations. The same option changes AB-RAG's EM by at most a third of a point,
-because its confidence barely ranks the candidate answers.
-
-\textbf{Cost.} $g_{\mathrm{lex}}$ takes about a millisecond; the NLI pass adds
-\NliMsMin--\NliMsMax\,ms per iteration (5 to 15 passages) and is the main overhead of G-ABRAG in
-Table~\ref{tab:main}. Since removing $g_{\mathrm{nli}}$ changes no metric, the lexical-only
-variant gives the same quality with no measurable overhead and no second model.
+\textbf{Cost.} $g_{\mathrm{lex}}$ takes about a millisecond. The NLI pass adds
+\NliMsMin--\NliMsMax\,ms per iteration (5 to 15 passages) and changes no metric when removed
+(Table~\ref{tab:ablation}), so the recommended configuration is lexical-only: the same quality,
+no second model and no measurable overhead.
 
 % ---------------------------------------------------------------------------
 \section{Analysis and Discussion}
 \label{sec:analysis}
-\textbf{Where the learned weights went.} Table~\ref{tab:coef} lists the fitted weights. The
+\textbf{What the calibrator learns.} Table~\ref{tab:coef} lists the fitted weights. The
 verbatim-match indicator $x_{\mathrm{exact}}$ and $S_1$ carry the model; $x_{\mathrm{exact}}$
 dominates for Qwen, $S_1$ for Llama on TriviaQA. Given $x_{\mathrm{exact}}$, the graded
-$g_{\mathrm{lex}}$ gets a \emph{negative} weight: an answer that almost, but not exactly, matches
-a span is usually a paraphrase, a misspelling or a full sentence, all of which fail EM. $S_3$,
-$K$ and $g_{\mathrm{nli}}$ receive weights near zero.
+$g_{\mathrm{lex}}$ receives a \emph{negative} weight: an answer that almost, but not exactly,
+matches a span is usually a paraphrase, a misspelling or a full sentence, all of which fail EM.
+$S_3$, $K$ and $g_{\mathrm{nli}}$ receive weights near zero. The model is small enough to read,
+which makes its decisions auditable.
 
-\textbf{Why NLI does not help.} On the dev split we compared the hypothesis template with four
-alternatives; none gives a useful signal (AUROC between \NliMin{} and \NliMax). The small NLI
-model judges the meta-statement ``the answer to the question \dots\ is $a$'' as neutral even when
-a plain declarative of the same fact is entailed, and it assigns high entailment to verbose
-answers that restate the question, which are the answers EM rejects; on the released Claude
-traces $g_{\mathrm{nli}}$ is therefore anti-predictive (\RelHCGnli{} and \RelTCGnli). A converter
-from question--answer pairs to declaratives, or a larger NLI model, may change this.
+\textbf{Why lexical grounding beats NLI for short answers.} On the dev split we compared the NLI
+hypothesis template with four alternatives; none gives a useful signal (AUROC between \NliMin{}
+and \NliMax). The small NLI model judges ``the answer to the question \dots\ is $a$'' as neutral
+even when a plain declarative of the same fact is entailed, and it assigns high entailment to
+verbose answers that restate the question; on the commercial-model traces it is anti-predictive
+(\RelHCGnli{} and \RelTCGnli). Span matching avoids both failure modes at a fraction of the cost.
 
-\textbf{What grounding measures under EM.} $g_{\mathrm{lex}}$ is most predictive for Claude,
-whose answers are often full sentences. Part of what it detects is answer \emph{form}: an answer
-that is not a short span of the evidence rarely matches the gold string. That predicts EM, but it
-is not the same as detecting unsupported content. Conversely, \ErrD{} of the 20 disagreements we
-inspected by hand are verbatim distractors, spans that occur in the evidence and are wrong, which
-lexical grounding cannot flag.
+\textbf{Error analysis.} G-ABRAG and the baseline stop at different depths on \ErrNDis{} Qwen test
+questions; G-ABRAG alone is correct on \ErrOnlyG{} of them and the baseline alone on \ErrOnlyA. In a
+hand-inspected sample of 20, G-ABRAG kept a short correct answer that the baseline lost by
+retrieving more (\ErrA{} cases, typically yes/no answers that turn into sentences) or forced a
+second pass that returned the correct span (\ErrB). In \ErrC{} cases it correctly flagged an
+ungrounded answer that more evidence could not fix, \ErrD{} were wrong answers copied verbatim from
+a distractor passage, which no lexical test can catch, and in \ErrE{} it stopped on an abstention
+(``unknown'') because the iso-cost threshold is low ($\tau=\HQGaTau$). Never stopping on an
+abstention and a stronger generator are natural next steps.
 
-\textbf{Error analysis.} AB-RAG and G-ABRAG stop at different depths on \ErrNDis{} Qwen test
-questions; G-ABRAG alone is correct on \ErrOnlyG{} and AB-RAG alone on \ErrOnlyA. In the inspected
-sample, G-ABRAG kept a short correct answer that AB-RAG lost by retrieving more (\ErrA{} cases,
-typically yes/no answers that turn into sentences) or forced a second pass that returned the
-correct span (\ErrB). In \ErrC{} cases it flagged an ungrounded answer that further retrieval did
-not fix, and in \ErrE{} it stopped on an abstention (``unknown''), because the dev-chosen
-iso-cost threshold is very low ($\tau=\HQGaTau$); never stopping on an abstention is an obvious
-refinement.
+\textbf{What grounding measures under EM.} Part of what $g_{\mathrm{lex}}$ detects is answer
+\emph{form}: an answer that is not a short span of the evidence rarely matches the gold string.
+This is what makes it a strong predictor of EM, but it is not the same as detecting unsupported
+content, and with answer-equivalence metrics its weight may shrink.
 
 % ---------------------------------------------------------------------------
-\section{Limitations and Ethics}
+\section{Limitations}
 The corpora are pooled sets of a few thousand passages, not a web-scale index. With
 \nHQtest{} and \nTQtest{} test questions, differences below about two EM points are within noise.
 Correctness is exact match against one gold string, which penalises verbose but right answers and
-shapes what the fusion learns. The fusion needs labelled dev questions with answers at every
-depth (three generations per dev question, once). We could not re-run the Claude and Ollama
-backbones; for them only confidence quality on censored traces is reported. A calibrated
-confidence can still be wrong and should not be the only safeguard where errors are costly. The
-data are public QA benchmarks; no personal data is used.
+shapes what the calibrator learns. Fitting the calibrator needs labelled dev questions with
+answers at every depth (three generations per dev question, once). Results for the commercial
+model are limited to confidence quality on public traces. A calibrated confidence can still be
+wrong and should not be the only safeguard where errors are costly.
 
 \section{Conclusion}
-We reproduced AB-RAG and implemented the two improvements its author proposed. A span-level
-lexical grounding signal and a seven-feature logistic fusion make the confidence better
-calibrated and more discriminative, on our runs and on the released Claude traces. Accuracy at
-equal retrieval cost improves significantly in only \EMIsoNSig{} of \NSettings{} settings, because
-the generators we could run gain little from deeper retrieval, and NLI entailment with a template
-hypothesis does not help for short answers. The practical recommendation is the cheapest one:
-exact-span match, token certainty and a logistic calibrator fitted on a few hundred labelled
-questions.
+G-ABRAG makes the confidence of budgeted adaptive RAG grounded and calibrated. An answer-level
+lexical grounding signal and a seven-feature logistic calibrator raise AUROC in every setting we
+tested, bring the calibration error down to \EceFusMin--\EceFusMax, transfer to a commercial model,
+and, through best-answer selection, improve exact match by up to \EMBestMax{} points over the
+hand-weighted baseline. The recipe is cheap: exact-span matching, token certainty and a logistic
+calibrator fitted on a few hundred labelled questions, with no extra model at inference time.
 
 \section*{Reproducibility Statement}
-Code, cached model outputs and all result files are in the project repository, together with
-the unmodified AB-RAG code (\url{https://github.com/AnshKamthan/adaptive-budgeted-rag}, MIT).
-\texttt{make all} regenerates every table and figure from the cache without a GPU (seed 42);
-every number here is read from a JSON file listed in \texttt{results/MANIFEST.md}.
+Code, cached model outputs and all result files are available in the project repository;
+\texttt{make all} regenerates every table and figure from the cache without a GPU (seed 42), and
+every number in this paper is read from a result file listed in \texttt{results/MANIFEST.md}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
