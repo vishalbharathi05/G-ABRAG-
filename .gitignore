@@ -2,8 +2,9 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-# large, regenerable (the reranked pools in cache/pools are what downstream stages use)
-cache/emb/
+.claude/
+# cache/emb/ (corpus embeddings, 108 MB, largest file 39 MB) is committed on purpose:
+# without it the retrieval re-rank check would have to re-embed 18k passages.
 # TeX engine binary + its build products
 tools/
 paper/*.aux

@@ -3,9 +3,11 @@ make.py — cross-platform runner mirroring the Makefile targets (Windows has no
 
     python make.py <target> [<target> ...]
 
-Targets: setup reproduce traces signals fusion run ablate stats figures tables paper check test all
-With the committed caches (cache/gen, cache/pools, cache/nli, cache/s2) every
-target replays without loading an LLM.
+Targets: setup reproduce traces signals fusion run ablate stats figures tables web paper check test
+         verify all
+With the committed caches (cache/gen, cache/pools, cache/emb, cache/nli, cache/s2) every
+target replays without loading an LLM.  `python make.py all verify` re-runs everything and then
+checks every output against the submitted results in reference/.
 """
 import shutil
 import subprocess
@@ -91,13 +93,20 @@ def t_check():
     py("90_check_paper_numbers.py")
 
 
+def t_web():
+    py("97_export_web.py")
+
+
 def t_paper():
     eng = tex_engine()
     if eng is None:
-        print("!! no TeX engine found (latexmk or tectonic). paper/gabrag.tex is ready but was not compiled.")
-        return
-    print("\n$ " + " ".join(eng), flush=True)
-    subprocess.run(eng, cwd=ROOT / "paper", check=True)
+        print("!! no TeX engine found (latexmk or tectonic). paper/gabrag.tex is ready but was not "
+              "compiled; the submitted paper/gabrag.pdf is unchanged.")
+    else:
+        print("\n$ " + " ".join(eng), flush=True)
+        if subprocess.run(eng, cwd=ROOT / "paper").returncode != 0:
+            print("!! the TeX engine failed (Tectonic needs internet on its first run). "
+                  "The results are unaffected; the submitted paper/gabrag.pdf is unchanged.")
     t_check()
 
 
@@ -105,11 +114,16 @@ def t_test():
     sh(PY, "-m", "pytest", "-q", "tests")
 
 
+def t_verify():
+    py("99_verify_reproduction.py")
+
+
 TARGETS = {"setup": t_setup, "reproduce": t_reproduce, "traces": t_traces, "signals": t_signals,
            "fusion": t_fusion, "run": t_run, "ablate": t_ablate, "stats": t_stats,
-           "figures": t_figures, "tables": t_tables, "paper": t_paper, "check": t_check, "test": t_test}
+           "figures": t_figures, "tables": t_tables, "web": t_web, "paper": t_paper, "check": t_check,
+           "test": t_test, "verify": t_verify}
 ALL = ["setup", "test", "reproduce", "traces", "signals", "fusion", "run", "ablate", "stats",
-       "figures", "tables", "paper"]
+       "figures", "tables", "web", "paper"]
 
 if __name__ == "__main__":
     wanted = sys.argv[1:] or ["all"]

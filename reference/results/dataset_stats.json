@@ -1,0 +1,18 @@
+{
+  "paper_hotpotqa": {
+    "n_questions": 200,
+    "corpus_passages": 1992
+  },
+  "paper_triviaqa": {
+    "n_questions": 200,
+    "corpus_passages": 2582
+  },
+  "ext_hotpotqa": {
+    "n_questions": 1000,
+    "corpus_passages": 9927
+  },
+  "ext_triviaqa": {
+    "n_questions": 600,
+    "corpus_passages": 8302
+  }
+}

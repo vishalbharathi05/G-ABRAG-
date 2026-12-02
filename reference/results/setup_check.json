@@ -1,0 +1,33 @@
+{
+  "python": "3.14.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "torch": "2.11.0+cu128",
+  "cuda_available": true,
+  "cuda_version": "12.8",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "vram_gb": 4.0,
+  "transformers": "5.9.0",
+  "sentence_transformers": "5.6.1",
+  "faiss": "1.15.1",
+  "rank_bm25": "installed",
+  "sklearn": "1.9.0",
+  "scipy": "1.18.0",
+  "numpy": "2.4.6",
+  "matplotlib": "3.11.0",
+  "bitsandbytes": "0.50.2",
+  "baseline_present": true,
+  "data": {
+    "hotpotqa": true,
+    "triviaqa": true
+  },
+  "ANTHROPIC_API_KEY_present": false,
+  "ollama_on_path": false,
+  "latex": {
+    "latexmk": false,
+    "pdflatex": false,
+    "tectonic": false,
+    "tools/tectonic": true
+  },
+  "models": {},
+  "ok": true
+}

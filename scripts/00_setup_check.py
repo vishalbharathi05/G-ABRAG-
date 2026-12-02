@@ -57,14 +57,18 @@ def main() -> int:
         from sentence_transformers import CrossEncoder, SentenceTransformer
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-        def attempt(name, fn):
+        def attempt(name, fn, required=True):
             nonlocal ok
             try:
                 fn()
                 models[name] = "ok"
             except Exception as e:  # noqa: BLE001
-                models[name] = f"FAILED: {type(e).__name__}: {str(e)[:200]}"
-                ok = False
+                if required:
+                    models[name] = f"FAILED: {type(e).__name__}: {str(e)[:200]}"
+                    ok = False
+                else:   # LLM tokenizers: only needed to regenerate answers (cache/gen is committed)
+                    models[name] = (f"not available ({type(e).__name__}); only needed to regenerate "
+                                    "answers without cache/gen")
             print(f"  {name:<45} {models[name]}", flush=True)
 
         print("model checks (downloads on first run):")
@@ -77,7 +81,8 @@ def main() -> int:
             assert {k.lower() for k in m.config.label2id} >= {"entailment", "contradiction", "neutral"}
         attempt(CONFIG["nli_model"], nli)
         for b in CONFIG["backends"].values():   # tokenizer only; weights load when first used
-            attempt(b["model"] + " (tokenizer)", lambda b=b: AutoTokenizer.from_pretrained(b["model"]))
+            attempt(b["model"] + " (tokenizer)", lambda b=b: AutoTokenizer.from_pretrained(b["model"]),
+                    required=False)
     rep["models"] = models
     rep["ok"] = ok
 

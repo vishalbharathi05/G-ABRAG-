@@ -1,0 +1,46 @@
+{
+  "hotpotqa_local": {
+    "n_iterations": 218,
+    "fitted_alpha_beta_gamma": [
+      0.5,
+      0.4,
+      -0.1
+    ],
+    "max_abs_residual_fitted": 9.319746800640072e-05,
+    "max_abs_residual_stated_weights": 0.15467999999999993,
+    "matches_stated_weights": false
+  },
+  "hotpotqa_ollama": {
+    "n_iterations": 380,
+    "fitted_alpha_beta_gamma": [
+      0.7,
+      0.05,
+      0.25
+    ],
+    "max_abs_residual_fitted": 7.796016424749252e-05,
+    "max_abs_residual_stated_weights": 8.500000000005725e-05,
+    "matches_stated_weights": true
+  },
+  "hotpotqa_claude": {
+    "n_iterations": 272,
+    "fitted_alpha_beta_gamma": [
+      0.5,
+      0.4,
+      -0.1
+    ],
+    "max_abs_residual_fitted": 7.049970435357711e-05,
+    "max_abs_residual_stated_weights": 0.22407500000000002,
+    "matches_stated_weights": false
+  },
+  "triviaqa_claude": {
+    "n_iterations": 362,
+    "fitted_alpha_beta_gamma": [
+      0.7,
+      0.05,
+      0.25
+    ],
+    "max_abs_residual_fitted": 7.996527448428381e-05,
+    "max_abs_residual_stated_weights": 8.00000000000245e-05,
+    "matches_stated_weights": true
+  }
+}

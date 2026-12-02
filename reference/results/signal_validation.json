@@ -1,0 +1,86 @@
+{
+  "evidence_rebuild": {
+    "committed_hotpotqa_local": {
+      "n_iterations": 218,
+      "S2_mean_abs_diff": 2.574311926605278e-05,
+      "S2_max_abs_diff": 4.999999999999449e-05,
+      "S3_mean_abs_diff": 2.5288990825688155e-05,
+      "S3_max_abs_diff": 4.899999999999349e-05,
+      "S3_within_0.01_pct": 100.0,
+      "S2_within_0.01_pct": 100.0,
+      "conf_mean_abs_diff": 0.06140861009174313,
+      "conf_within_0.01_pct": 0.9174311926605505,
+      "S3_raw_variance_auroc_final_answers": 0.5871224692997012
+    },
+    "committed_hotpotqa_ollama": {
+      "n_iterations": 380,
+      "S2_mean_abs_diff": 2.5573684210529834e-05,
+      "S2_max_abs_diff": 5.0000000000105516e-05,
+      "S3_mean_abs_diff": 2.4963157894736573e-05,
+      "S3_max_abs_diff": 4.999999999999449e-05,
+      "S3_within_0.01_pct": 100.0,
+      "S2_within_0.01_pct": 100.0,
+      "conf_mean_abs_diff": 2.663421052631942e-05,
+      "conf_within_0.01_pct": 100.0,
+      "S3_raw_variance_auroc_final_answers": 0.4778787878787879
+    },
+    "committed_hotpotqa_claude": {
+      "n_iterations": 272,
+      "S2_mean_abs_diff": 2.5551470588235744e-05,
+      "S2_max_abs_diff": 4.999999999999449e-05,
+      "S3_mean_abs_diff": 2.5389705882352695e-05,
+      "S3_max_abs_diff": 4.999999999999449e-05,
+      "S3_within_0.01_pct": 100.0,
+      "S2_within_0.01_pct": 100.0,
+      "conf_mean_abs_diff": 0.10817926470588236,
+      "conf_within_0.01_pct": 2.2058823529411766,
+      "S3_raw_variance_auroc_final_answers": 0.5733830845771144,
+      "paper_signal_diag_pos_var_auroc": 0.5733830845771144
+    },
+    "committed_triviaqa_claude": {
+      "n_iterations": 362,
+      "S2_mean_abs_diff": 2.4980662983423333e-05,
+      "S2_max_abs_diff": 4.999999999999449e-05,
+      "S3_mean_abs_diff": 2.5698895027624077e-05,
+      "S3_max_abs_diff": 5.000000000000837e-05,
+      "S3_within_0.01_pct": 100.0,
+      "S2_within_0.01_pct": 100.0,
+      "conf_mean_abs_diff": 2.9008287292817937e-05,
+      "conf_within_0.01_pct": 100.0,
+      "S3_raw_variance_auroc_final_answers": 0.5939583333333334,
+      "paper_signal_diag_pos_var_auroc": 0.5939583333333334
+    }
+  },
+  "pool_stability": {
+    "hotpotqa_n1000": {
+      "checked": 25,
+      "identical_top15_pids": 25,
+      "max_abs_score_diff": 0.0
+    },
+    "hotpotqa_n200": {
+      "checked": 25,
+      "identical_top15_pids": 25,
+      "max_abs_score_diff": 0.0
+    },
+    "hotpotqa_n500": {
+      "checked": 25,
+      "identical_top15_pids": 25,
+      "max_abs_score_diff": 0.0
+    },
+    "triviaqa_n200": {
+      "checked": 25,
+      "identical_top15_pids": 25,
+      "max_abs_score_diff": 0.0
+    },
+    "triviaqa_n600": {
+      "checked": 25,
+      "identical_top15_pids": 25,
+      "max_abs_score_diff": 0.0
+    }
+  },
+  "nli": {
+    "model": "cross-encoder/nli-deberta-v3-small",
+    "pairs_computed_this_run": 0,
+    "seconds_this_run": 0.0
+  }
+}

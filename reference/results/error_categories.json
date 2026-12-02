@@ -1,0 +1,17 @@
+{
+  "n_inspected": 20,
+  "categories": {
+    "C. Flagged as ungrounded, but more evidence does not fix the answer (budget spent for nothing)": 8,
+    "D. Verbatim distractor: the answer is a span of the evidence but wrong": 5,
+    "A. G-ABRAG keeps a short correct answer that AB-RAG loses by retrieving more": 3,
+    "E. G-ABRAG stops on an abstention": 2,
+    "B. Lexical grounding flags a verbose answer; the deeper pass returns the correct short span": 2
+  },
+  "by_letter": {
+    "A": 3,
+    "D": 5,
+    "E": 2,
+    "C": 8,
+    "B": 2
+  }
+}

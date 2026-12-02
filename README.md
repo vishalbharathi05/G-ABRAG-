@@ -54,32 +54,68 @@ gabrag/        the refactored package
   loop.py        the budgeted loop, parameterised by a confidence function
   replay.py      exact replay of any stopping policy on complete traces
   metrics.py     EM, F1, AUROC, ECE, Brier, AURC, risk–coverage
-scripts/       numbered pipeline (00 … 95), one script per phase
+scripts/       numbered pipeline (00 … 99), one script per phase; demo_live.py = terminal demo
 tests/         pytest: metrics, signals, NLI, fusion leakage, loop termination, replay
-cache/         cached generations, reranked pools, NLI and S2 outputs (so re-runs need no GPU)
+cache/         cached generations, reranked pools, corpus embeddings, NLI and S2 outputs (no GPU needed)
 results/       every output + MANIFEST.md + summary.md + error_analysis.md
+reference/     frozen copy of the submitted outputs; `make.py verify` compares a fresh run with it
 paper/         IEEE conference paper (LaTeX, figures, auto-generated tables, PDF)
+web/           interactive website / live demo (python -m http.server 8765 --directory web)
+presentation/  evaluation deck (PPTX) and the script that builds it
 ```
 
-## Reproducing everything
+## Reproducing everything and checking it
+
+Python 3.11 or newer; tested with Python 3.14.5 on Windows 11. A CPU is enough.
 
 ```bash
-python -m venv .venv && .venv/Scripts/activate        # Windows; use bin/activate on Linux
-pip install -r requirements.txt                       # install a CUDA build of torch for GPU runs
-python make.py all                                    # or: make all   (Linux/macOS)
+python -m venv .venv
+.venv\Scripts\activate                 # Windows   (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements-lock.txt   # the exact versions used for the submitted results
+python make.py all verify              # about 20-25 min; Linux/macOS can also use: make all verify
 ```
 
-`make all` runs, in order: `setup` (environment check) → `test` (pytest) → `reproduce`
-(recompute the paper's numbers from its logs, retrieval recall, fresh AB-RAG run) → `traces`
-(answers at K = 5/10/15 for every question) → `signals` → `fusion` → `run` (all methods live on
-the test split) → `ablate` → `stats` → `figures` → `tables` → `paper`.
+The last line printed should be
+`REPRODUCED: every result file matches the submitted results.`, and
+`VERIFICATION_REPORT.md` lists every file compared. The first run downloads about 2 GB of public
+models from Hugging Face (embedder, reranker, NLI model). No API key is needed.
 
-With the committed `cache/` no LLM is loaded and the whole pipeline finishes in minutes on CPU
-(the only GPU-or-CPU model call left is a 40-question NLI timing benchmark). Deleting
-`cache/gen/` forces regeneration: about 1.5 h for Qwen2.5-1.5B and about 2 h for Llama-3.2-3B
-(4-bit) on an RTX 3050 4 GB.
+`make all` runs, in order:
 
-Individual targets: `setup reproduce traces signals fusion run ablate stats figures tables paper check test`.
+1. `setup`: environment check.
+2. `test`: pytest.
+3. `reproduce`: recompute the baseline paper's numbers from its logs, retrieval recall, and a fresh AB-RAG run.
+4. `traces`: answers at K = 5/10/15 for every question.
+5. `signals`, then `fusion`.
+6. `run`: all methods live on the test split.
+7. `ablate`, `stats`, `figures`, `tables`.
+8. `web`: the website data.
+9. `paper`: compile the PDF and check every number in it.
+
+`verify` (`scripts/99_verify_reproduction.py`) then compares every regenerated output in
+`results/`, `paper/tables/`, `paper/numbers.tex`, `paper/figures/` and `web/` with the frozen copy
+in `reference/`:
+
+- JSON and JSONL values must agree to a relative tolerance of 1e-9.
+- Tables and other text files must agree line by line.
+- Wall-clock timings, the environment report and the live 25-question re-rank check are shown but
+  never count as a failure. On a CPU, near-tied passages can swap places in the re-rank check;
+  every result reads the cached pools, so nothing downstream changes.
+- On a different CPU, raw JSON values may differ by floating-point round-off (at most 1e-6
+  relative) while every reported table number stays identical. The check then says so and still
+  passes.
+
+With the committed `cache/` no LLM is loaded. The only model calls left are small:
+
+- a 25-question re-rank check of the retrieval pools;
+- a 40-question NLI timing benchmark.
+
+Deleting `cache/gen/` forces regeneration of the answers. This needs a CUDA GPU and
+`bitsandbytes` for the 4-bit Llama. Both models (`Qwen/Qwen2.5-1.5B-Instruct`,
+`unsloth/Llama-3.2-3B-Instruct`) are public, so no login is needed. On an RTX 3050 4 GB this took
+about 1.5 h for Qwen2.5-1.5B and about 2 h for Llama-3.2-3B (4-bit).
+
+Individual targets: `setup reproduce traces signals fusion run ablate stats figures tables web paper check test verify`.
 
 The paper is compiled with `latexmk -pdf` if available, otherwise with
 [Tectonic](https://tectonic-typesetting.github.io) (`tools/tectonic.exe` on Windows).

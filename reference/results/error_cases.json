@@ -1,0 +1,1347 @@
+{
+  "summary": {
+    "hotpotqa_llama": {
+      "n_test": 600,
+      "tau_abrag": 0.6,
+      "tau_gabrag": 0.08,
+      "n_disagree": 78,
+      "gabrag_stops_earlier": 46,
+      "gabrag_retrieves_more": 32,
+      "outcome": {
+        "both wrong": 66,
+        "both correct": 2,
+        "only G-ABRAG correct": 8,
+        "only AB-RAG correct": 2
+      },
+      "first_answer_type": {
+        "long (>5 tokens)": 11,
+        "short span": 32,
+        "abstention": 31,
+        "numeric": 3,
+        "yes/no": 1
+      }
+    },
+    "hotpotqa_qwen": {
+      "n_test": 600,
+      "tau_abrag": 0.6,
+      "tau_gabrag": 0.04,
+      "n_disagree": 131,
+      "gabrag_stops_earlier": 68,
+      "gabrag_retrieves_more": 63,
+      "outcome": {
+        "both wrong": 97,
+        "both correct": 8,
+        "only AB-RAG correct": 11,
+        "only G-ABRAG correct": 15
+      },
+      "first_answer_type": {
+        "long (>5 tokens)": 46,
+        "short span": 40,
+        "abstention": 24,
+        "numeric": 4,
+        "yes/no": 17
+      }
+    },
+    "triviaqa_llama": {
+      "n_test": 360,
+      "tau_abrag": 0.6,
+      "tau_gabrag": 0.04,
+      "n_disagree": 23,
+      "gabrag_stops_earlier": 20,
+      "gabrag_retrieves_more": 3,
+      "outcome": {
+        "both wrong": 17,
+        "only AB-RAG correct": 2,
+        "only G-ABRAG correct": 1,
+        "both correct": 3
+      },
+      "first_answer_type": {
+        "abstention": 12,
+        "short span": 10,
+        "long (>5 tokens)": 1
+      }
+    },
+    "triviaqa_qwen": {
+      "n_test": 360,
+      "tau_abrag": 0.6,
+      "tau_gabrag": 0.02,
+      "n_disagree": 69,
+      "gabrag_stops_earlier": 41,
+      "gabrag_retrieves_more": 28,
+      "outcome": {
+        "both wrong": 51,
+        "only G-ABRAG correct": 11,
+        "both correct": 7
+      },
+      "first_answer_type": {
+        "abstention": 12,
+        "short span": 34,
+        "long (>5 tokens)": 18,
+        "numeric": 5
+      }
+    }
+  },
+  "n_total_disagreements": 301,
+  "sample": [
+    {
+      "id": "triviaqa_qwen:qz_1693",
+      "dataset": "triviaqa",
+      "backend": "qwen",
+      "question": "What name is given to the home of a beaver?",
+      "gold": "Lodge",
+      "direction": "G-ABRAG stops earlier",
+      "abrag": {
+        "stop_K": 10,
+        "answer": "lodges",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 5,
+        "answer": "Lodge",
+        "correct": 1
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Lodge",
+          "correct": 1,
+          "conf_abrag": 0.588,
+          "p_gabrag": 0.122,
+          "S1": 0.741,
+          "S2": 0.792,
+          "S3": 0.118,
+          "g_lex": 1.0,
+          "g_nli": 0.002,
+          "exact": 1.0,
+          "nli_contra": 0.418
+        },
+        {
+          "K": 10,
+          "answer": "lodges",
+          "correct": 0,
+          "conf_abrag": 0.735,
+          "p_gabrag": 0.698,
+          "S1": 0.961,
+          "S2": 0.797,
+          "S3": 0.087,
+          "g_lex": 1.0,
+          "g_nli": 0.006,
+          "exact": 1.0,
+          "nli_contra": 0.976
+        },
+        {
+          "K": 15,
+          "answer": "lodges",
+          "correct": 0,
+          "conf_abrag": 0.723,
+          "p_gabrag": 0.701,
+          "S1": 0.931,
+          "S2": 0.808,
+          "S3": 0.124,
+          "g_lex": 1.0,
+          "g_nli": 0.006,
+          "exact": 1.0,
+          "nli_contra": 0.976
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5a7ec61a55429934daa2fc5f",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "Are Staten Island Catapult and This Is Elvis both documentaries?",
+      "gold": "yes",
+      "direction": "G-ABRAG stops earlier",
+      "abrag": {
+        "stop_K": 10,
+        "answer": "Yes, Staten Island Catapult and This Is Elvis are both documentaries.",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 5,
+        "answer": "Yes",
+        "correct": 1
+      },
+      "first_answer_type": "yes/no",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Yes",
+          "correct": 1,
+          "conf_abrag": 0.526,
+          "p_gabrag": 0.309,
+          "S1": 0.65,
+          "S2": 0.74,
+          "S3": 0.135,
+          "g_lex": 0.0,
+          "g_nli": 0.0,
+          "exact": 0.0,
+          "nli_contra": 0.003
+        },
+        {
+          "K": 10,
+          "answer": "Yes, Staten Island Catapult and This Is Elvis are both documentaries.",
+          "correct": 0,
+          "conf_abrag": 0.718,
+          "p_gabrag": 0.027,
+          "S1": 0.914,
+          "S2": 0.859,
+          "S3": 0.139,
+          "g_lex": 0.455,
+          "g_nli": 0.924,
+          "exact": 0.0,
+          "nli_contra": 0.023
+        },
+        {
+          "K": 15,
+          "answer": "No, Staten Island Catapult is not a documentary; it is a 2005 documentary.",
+          "correct": 0,
+          "conf_abrag": 0.638,
+          "p_gabrag": 0.007,
+          "S1": 0.814,
+          "S2": 0.829,
+          "S3": 0.104,
+          "g_lex": 0.545,
+          "g_nli": 0.849,
+          "exact": 0.0,
+          "nli_contra": 0.139
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5a7625c7554299109176e668",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "What podcast was the cheif executive officer of Nerdist Industries a guest on?",
+      "gold": "Comedy Film Nerds",
+      "direction": "G-ABRAG stops earlier",
+      "abrag": {
+        "stop_K": 15,
+        "answer": "@midnight with Chris Hardwick",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 5,
+        "answer": "The Drop-In",
+        "correct": 0
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "The Drop-In",
+          "correct": 0,
+          "conf_abrag": 0.535,
+          "p_gabrag": 0.179,
+          "S1": 0.667,
+          "S2": 0.759,
+          "S3": 0.121,
+          "g_lex": 1.0,
+          "g_nli": 0.004,
+          "exact": 1.0,
+          "nli_contra": 0.036
+        },
+        {
+          "K": 10,
+          "answer": "\"The Wall\"",
+          "correct": 0,
+          "conf_abrag": 0.517,
+          "p_gabrag": 0.158,
+          "S1": 0.651,
+          "S2": 0.746,
+          "S3": 0.095,
+          "g_lex": 1.0,
+          "g_nli": 0.005,
+          "exact": 1.0,
+          "nli_contra": 0.481
+        },
+        {
+          "K": 15,
+          "answer": "@midnight with Chris Hardwick",
+          "correct": 0,
+          "conf_abrag": 0.709,
+          "p_gabrag": 0.406,
+          "S1": 0.905,
+          "S2": 0.851,
+          "S3": 0.13,
+          "g_lex": 1.0,
+          "g_nli": 0.079,
+          "exact": 1.0,
+          "nli_contra": 0.218
+        }
+      ]
+    },
+    {
+      "id": "triviaqa_qwen:qz_3968",
+      "dataset": "triviaqa",
+      "backend": "qwen",
+      "question": "Which common colour can also be known as heliotrope?",
+      "gold": "Purple",
+      "direction": "G-ABRAG stops earlier",
+      "abrag": {
+        "stop_K": 15,
+        "answer": "Heliotrope",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 5,
+        "answer": "Pink-purple",
+        "correct": 0
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Pink-purple",
+          "correct": 0,
+          "conf_abrag": 0.575,
+          "p_gabrag": 0.092,
+          "S1": 0.724,
+          "S2": 0.797,
+          "S3": 0.113,
+          "g_lex": 1.0,
+          "g_nli": 0.071,
+          "exact": 1.0,
+          "nli_contra": 0.43
+        },
+        {
+          "K": 10,
+          "answer": "Unknown",
+          "correct": 0,
+          "conf_abrag": 0.477,
+          "p_gabrag": 0.033,
+          "S1": 0.579,
+          "S2": 0.807,
+          "S3": 0.125,
+          "g_lex": 0.0,
+          "g_nli": 0.024,
+          "exact": 0.0,
+          "nli_contra": 0.243
+        },
+        {
+          "K": 15,
+          "answer": "Heliotrope",
+          "correct": 0,
+          "conf_abrag": 0.676,
+          "p_gabrag": 0.435,
+          "S1": 0.86,
+          "S2": 0.834,
+          "S3": 0.131,
+          "g_lex": 1.0,
+          "g_nli": 0.29,
+          "exact": 1.0,
+          "nli_contra": 0.182
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5ae31bbd55429928c42395fc",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "Are Guildford Cathedral and St Paul's Cathedral both located in England?",
+      "gold": "yes",
+      "direction": "G-ABRAG stops earlier",
+      "abrag": {
+        "stop_K": 15,
+        "answer": "Yes, Guildford Cathedral and St Paul's Cathedral are both located in England.",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 5,
+        "answer": "Yes",
+        "correct": 1
+      },
+      "first_answer_type": "yes/no",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Yes",
+          "correct": 1,
+          "conf_abrag": 0.591,
+          "p_gabrag": 0.423,
+          "S1": 0.744,
+          "S2": 0.717,
+          "S3": 0.138,
+          "g_lex": 0.0,
+          "g_nli": 0.0,
+          "exact": 0.0,
+          "nli_contra": 0.995
+        },
+        {
+          "K": 10,
+          "answer": "Yes",
+          "correct": 1,
+          "conf_abrag": 0.558,
+          "p_gabrag": 0.361,
+          "S1": 0.708,
+          "S2": 0.733,
+          "S3": 0.101,
+          "g_lex": 0.0,
+          "g_nli": 0.001,
+          "exact": 0.0,
+          "nli_contra": 0.007
+        },
+        {
+          "K": 15,
+          "answer": "Yes, Guildford Cathedral and St Paul's Cathedral are both located in England.",
+          "correct": 0,
+          "conf_abrag": 0.733,
+          "p_gabrag": 0.027,
+          "S1": 0.941,
+          "S2": 0.887,
+          "S3": 0.121,
+          "g_lex": 0.48,
+          "g_nli": 0.016,
+          "exact": 0.0,
+          "nli_contra": 0.262
+        }
+      ]
+    },
+    {
+      "id": "triviaqa_qwen:qb_1299",
+      "dataset": "triviaqa",
+      "backend": "qwen",
+      "question": "The town of Honiton in Devon is famous for producing what?",
+      "gold": "Lace",
+      "direction": "G-ABRAG stops earlier",
+      "abrag": {
+        "stop_K": 15,
+        "answer": "lace, pottery",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 5,
+        "answer": "lace making",
+        "correct": 0
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "lace making",
+          "correct": 0,
+          "conf_abrag": 0.581,
+          "p_gabrag": 0.058,
+          "S1": 0.703,
+          "S2": 0.8,
+          "S3": 0.194,
+          "g_lex": 1.0,
+          "g_nli": 0.924,
+          "exact": 1.0,
+          "nli_contra": 0.002
+        },
+        {
+          "K": 10,
+          "answer": "lace, pottery",
+          "correct": 0,
+          "conf_abrag": 0.568,
+          "p_gabrag": 0.0,
+          "S1": 0.704,
+          "S2": 0.796,
+          "S3": 0.141,
+          "g_lex": 0.5,
+          "g_nli": 0.106,
+          "exact": 0.0,
+          "nli_contra": 0.003
+        },
+        {
+          "K": 15,
+          "answer": "lace, pottery",
+          "correct": 0,
+          "conf_abrag": 0.566,
+          "p_gabrag": 0.001,
+          "S1": 0.703,
+          "S2": 0.802,
+          "S3": 0.134,
+          "g_lex": 0.5,
+          "g_nli": 0.106,
+          "exact": 0.0,
+          "nli_contra": 0.003
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5ab5499e5542992aa134a295",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "In what year was the team that Luke Clark plays either right back or central midfielder for founded?",
+      "gold": "1963",
+      "direction": "G-ABRAG stops earlier",
+      "abrag": {
+        "stop_K": 15,
+        "answer": "1905",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 5,
+        "answer": "Unknown",
+        "correct": 0
+      },
+      "first_answer_type": "abstention",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Unknown",
+          "correct": 0,
+          "conf_abrag": 0.427,
+          "p_gabrag": 0.177,
+          "S1": 0.51,
+          "S2": 0.745,
+          "S3": 0.129,
+          "g_lex": 0.0,
+          "g_nli": 0.003,
+          "exact": 0.0,
+          "nli_contra": 0.536
+        },
+        {
+          "K": 10,
+          "answer": "Unknown",
+          "correct": 0,
+          "conf_abrag": 0.386,
+          "p_gabrag": 0.136,
+          "S1": 0.466,
+          "S2": 0.77,
+          "S3": 0.086,
+          "g_lex": 0.0,
+          "g_nli": 0.003,
+          "exact": 0.0,
+          "nli_contra": 0.536
+        },
+        {
+          "K": 15,
+          "answer": "1905",
+          "correct": 0,
+          "conf_abrag": 0.707,
+          "p_gabrag": 0.432,
+          "S1": 0.933,
+          "S2": 0.78,
+          "S3": 0.062,
+          "g_lex": 1.0,
+          "g_nli": 0.006,
+          "exact": 1.0,
+          "nli_contra": 0.198
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5ac1c6805542994ab5c67e11",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "For what type of work is the production company for The Year Without a Santa Claus best known?",
+      "gold": "seasonal television specials, particularly its work in stop motion animation",
+      "direction": "G-ABRAG stops earlier",
+      "abrag": {
+        "stop_K": 15,
+        "answer": "stop motion animation",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 10,
+        "answer": "Screenwriting",
+        "correct": 0
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Film production",
+          "correct": 0,
+          "conf_abrag": 0.434,
+          "p_gabrag": 0.003,
+          "S1": 0.525,
+          "S2": 0.755,
+          "S3": 0.118,
+          "g_lex": 0.5,
+          "g_nli": 0.008,
+          "exact": 0.0,
+          "nli_contra": 0.008
+        },
+        {
+          "K": 10,
+          "answer": "Screenwriting",
+          "correct": 0,
+          "conf_abrag": 0.537,
+          "p_gabrag": 0.178,
+          "S1": 0.68,
+          "S2": 0.749,
+          "S3": 0.093,
+          "g_lex": 1.0,
+          "g_nli": 0.026,
+          "exact": 1.0,
+          "nli_contra": 0.887
+        },
+        {
+          "K": 15,
+          "answer": "stop motion animation",
+          "correct": 0,
+          "conf_abrag": 0.623,
+          "p_gabrag": 0.276,
+          "S1": 0.796,
+          "S2": 0.812,
+          "S3": 0.101,
+          "g_lex": 1.0,
+          "g_nli": 0.026,
+          "exact": 1.0,
+          "nli_contra": 0.883
+        }
+      ]
+    },
+    {
+      "id": "triviaqa_qwen:tc_2128",
+      "dataset": "triviaqa",
+      "backend": "qwen",
+      "question": "On which label did Chuck Berry record in the 1950s and 1960s?",
+      "gold": "Chess",
+      "direction": "G-ABRAG stops earlier",
+      "abrag": {
+        "stop_K": 10,
+        "answer": "Checker Records",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 5,
+        "answer": "Checker Records",
+        "correct": 0
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Checker Records",
+          "correct": 0,
+          "conf_abrag": 0.597,
+          "p_gabrag": 0.148,
+          "S1": 0.748,
+          "S2": 0.763,
+          "S3": 0.139,
+          "g_lex": 1.0,
+          "g_nli": 0.006,
+          "exact": 1.0,
+          "nli_contra": 0.132
+        },
+        {
+          "K": 10,
+          "answer": "Checker Records",
+          "correct": 0,
+          "conf_abrag": 0.634,
+          "p_gabrag": 0.271,
+          "S1": 0.825,
+          "S2": 0.763,
+          "S3": 0.074,
+          "g_lex": 1.0,
+          "g_nli": 0.006,
+          "exact": 1.0,
+          "nli_contra": 0.132
+        },
+        {
+          "K": 15,
+          "answer": "Checker Records",
+          "correct": 0,
+          "conf_abrag": 0.597,
+          "p_gabrag": 0.182,
+          "S1": 0.773,
+          "S2": 0.768,
+          "S3": 0.071,
+          "g_lex": 1.0,
+          "g_nli": 0.006,
+          "exact": 1.0,
+          "nli_contra": 0.132
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5a8209845542990a1d231f1f",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "The Peabody Hotel in Memphis (and a sister hotel in Orlando) are named after what residents of the hotel rooftop?",
+      "gold": "Ducks",
+      "direction": "G-ABRAG stops earlier",
+      "abrag": {
+        "stop_K": 10,
+        "answer": "Peabody Ducks",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 5,
+        "answer": "Unknown.",
+        "correct": 0
+      },
+      "first_answer_type": "abstention",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Unknown.",
+          "correct": 0,
+          "conf_abrag": 0.426,
+          "p_gabrag": 0.165,
+          "S1": 0.485,
+          "S2": 0.718,
+          "S3": 0.201,
+          "g_lex": 0.0,
+          "g_nli": 0.006,
+          "exact": 0.0,
+          "nli_contra": 0.027
+        },
+        {
+          "K": 10,
+          "answer": "Peabody Ducks",
+          "correct": 0,
+          "conf_abrag": 0.618,
+          "p_gabrag": 0.277,
+          "S1": 0.786,
+          "S2": 0.791,
+          "S3": 0.115,
+          "g_lex": 1.0,
+          "g_nli": 0.028,
+          "exact": 1.0,
+          "nli_contra": 0.029
+        },
+        {
+          "K": 15,
+          "answer": "Peabody Ducks",
+          "correct": 0,
+          "conf_abrag": 0.648,
+          "p_gabrag": 0.319,
+          "S1": 0.838,
+          "S2": 0.796,
+          "S3": 0.086,
+          "g_lex": 1.0,
+          "g_nli": 0.028,
+          "exact": 1.0,
+          "nli_contra": 0.029
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5ac1b8ee5542994d76dccedc",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "Which filmmaker was known for animation, Lev Yilmaz or Pamela B. Green?",
+      "gold": "Levni Yilmaz",
+      "direction": "G-ABRAG retrieves more",
+      "abrag": {
+        "stop_K": 5,
+        "answer": "Lev Yilmaz",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 15,
+        "answer": "Lev Yilmaz",
+        "correct": 0
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Lev Yilmaz",
+          "correct": 0,
+          "conf_abrag": 0.743,
+          "p_gabrag": 0.026,
+          "S1": 0.948,
+          "S2": 0.799,
+          "S3": 0.159,
+          "g_lex": 0.5,
+          "g_nli": 0.003,
+          "exact": 0.0,
+          "nli_contra": 0.002
+        },
+        {
+          "K": 10,
+          "answer": "Lev Yilmaz",
+          "correct": 0,
+          "conf_abrag": 0.747,
+          "p_gabrag": 0.027,
+          "S1": 0.965,
+          "S2": 0.801,
+          "S3": 0.128,
+          "g_lex": 0.5,
+          "g_nli": 0.003,
+          "exact": 0.0,
+          "nli_contra": 0.002
+        },
+        {
+          "K": 15,
+          "answer": "Lev Yilmaz",
+          "correct": 0,
+          "conf_abrag": 0.748,
+          "p_gabrag": 0.027,
+          "S1": 0.976,
+          "S2": 0.797,
+          "S3": 0.098,
+          "g_lex": 0.5,
+          "g_nli": 0.003,
+          "exact": 0.0,
+          "nli_contra": 0.002
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5a88a19a5542997e5c09a64b",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "The American Sweetgum is the hostplant of what kind of bug?",
+      "gold": "moth",
+      "direction": "G-ABRAG retrieves more",
+      "abrag": {
+        "stop_K": 5,
+        "answer": "Black-and-red seed bug (Melacoryphus lateralis)",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 10,
+        "answer": "Black-and-red seed bug",
+        "correct": 0
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Black-and-red seed bug (Melacoryphus lateralis)",
+          "correct": 0,
+          "conf_abrag": 0.727,
+          "p_gabrag": 0.01,
+          "S1": 0.927,
+          "S2": 0.873,
+          "S3": 0.139,
+          "g_lex": 0.6,
+          "g_nli": 0.004,
+          "exact": 0.0,
+          "nli_contra": 0.045
+        },
+        {
+          "K": 10,
+          "answer": "Black-and-red seed bug",
+          "correct": 0,
+          "conf_abrag": 0.672,
+          "p_gabrag": 0.368,
+          "S1": 0.87,
+          "S2": 0.866,
+          "S3": 0.078,
+          "g_lex": 1.0,
+          "g_nli": 0.001,
+          "exact": 1.0,
+          "nli_contra": 0.912
+        },
+        {
+          "K": 15,
+          "answer": "Black-and-red seed bug",
+          "correct": 0,
+          "conf_abrag": 0.698,
+          "p_gabrag": 0.399,
+          "S1": 0.902,
+          "S2": 0.861,
+          "S3": 0.095,
+          "g_lex": 1.0,
+          "g_nli": 0.001,
+          "exact": 1.0,
+          "nli_contra": 0.912
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5a7e1ad155429965cec5ea66",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "The first book in the Sprawl Trilogy won what three awards?",
+      "gold": "Nebula Award, the Philip K. Dick Award, and the Hugo Award",
+      "direction": "G-ABRAG retrieves more",
+      "abrag": {
+        "stop_K": 5,
+        "answer": "The first book in the Sprawl Trilogy, Neuromancer, won the Nebula Award, the Philip K. Dick Award, and the Hugo Award.",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 15,
+        "answer": "The first book in the Sprawl Trilogy, \"Neuromancer\", won the Nebula Award, the Philip K. Dick Award, and the Hugo Award.",
+        "correct": 0
+      },
+      "first_answer_type": "long (>5 tokens)",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "The first book in the Sprawl Trilogy, Neuromancer, won the Nebula Award, the Philip K. Dick Award, and the Hugo Award.",
+          "correct": 0,
+          "conf_abrag": 0.74,
+          "p_gabrag": 0.005,
+          "S1": 0.947,
+          "S2": 0.855,
+          "S3": 0.138,
+          "g_lex": 0.667,
+          "g_nli": 0.973,
+          "exact": 0.0,
+          "nli_contra": 0.0
+        },
+        {
+          "K": 10,
+          "answer": "The first book in the Sprawl Trilogy, \"Neuromancer\", won the Nebula Award, the Philip K. Dick Award, and the Hugo Award.",
+          "correct": 0,
+          "conf_abrag": 0.722,
+          "p_gabrag": 0.005,
+          "S1": 0.93,
+          "S2": 0.848,
+          "S3": 0.114,
+          "g_lex": 0.667,
+          "g_nli": 0.97,
+          "exact": 0.0,
+          "nli_contra": 0.0
+        },
+        {
+          "K": 15,
+          "answer": "The first book in the Sprawl Trilogy, \"Neuromancer\", won the Nebula Award, the Philip K. Dick Award, and the Hugo Award.",
+          "correct": 0,
+          "conf_abrag": 0.719,
+          "p_gabrag": 0.004,
+          "S1": 0.93,
+          "S2": 0.853,
+          "S3": 0.1,
+          "g_lex": 0.667,
+          "g_nli": 0.97,
+          "exact": 0.0,
+          "nli_contra": 0.0
+        }
+      ]
+    },
+    {
+      "id": "triviaqa_qwen:qz_5894",
+      "dataset": "triviaqa",
+      "backend": "qwen",
+      "question": "Which singer played the Goblin King Jareth in the film Labyrinth'?",
+      "gold": "David Bowie",
+      "direction": "G-ABRAG retrieves more",
+      "abrag": {
+        "stop_K": 5,
+        "answer": "David Bowie played the Goblin King Jareth in the film 'Labyrinth'.",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 10,
+        "answer": "David Bowie",
+        "correct": 1
+      },
+      "first_answer_type": "long (>5 tokens)",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "David Bowie played the Goblin King Jareth in the film 'Labyrinth'.",
+          "correct": 0,
+          "conf_abrag": 0.733,
+          "p_gabrag": 0.004,
+          "S1": 0.933,
+          "S2": 0.919,
+          "S3": 0.135,
+          "g_lex": 0.556,
+          "g_nli": 0.002,
+          "exact": 0.0,
+          "nli_contra": 0.011
+        },
+        {
+          "K": 10,
+          "answer": "David Bowie",
+          "correct": 1,
+          "conf_abrag": 0.674,
+          "p_gabrag": 0.441,
+          "S1": 0.862,
+          "S2": 0.81,
+          "S3": 0.119,
+          "g_lex": 1.0,
+          "g_nli": 0.003,
+          "exact": 1.0,
+          "nli_contra": 0.118
+        },
+        {
+          "K": 15,
+          "answer": "David Bowie",
+          "correct": 1,
+          "conf_abrag": 0.651,
+          "p_gabrag": 0.381,
+          "S1": 0.835,
+          "S2": 0.805,
+          "S3": 0.107,
+          "g_lex": 1.0,
+          "g_nli": 0.003,
+          "exact": 1.0,
+          "nli_contra": 0.118
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5a834ed95542990548d0b1ca",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "Which tower is taller, 712 Fifth Avenue or Manhattan Life Insurance Building?",
+      "gold": "712 5th Avenue",
+      "direction": "G-ABRAG retrieves more",
+      "abrag": {
+        "stop_K": 5,
+        "answer": "Manhatten Life Insurance Building",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 15,
+        "answer": "Manhatten Life Insurance Building",
+        "correct": 0
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Manhatten Life Insurance Building",
+          "correct": 0,
+          "conf_abrag": 0.705,
+          "p_gabrag": 0.002,
+          "S1": 0.896,
+          "S2": 0.895,
+          "S3": 0.132,
+          "g_lex": 0.75,
+          "g_nli": 0.027,
+          "exact": 0.0,
+          "nli_contra": 0.872
+        },
+        {
+          "K": 10,
+          "answer": "712 Fifth Avenue is taller than the Manhattan Life Insurance Building.",
+          "correct": 0,
+          "conf_abrag": 0.716,
+          "p_gabrag": 0.025,
+          "S1": 0.922,
+          "S2": 0.86,
+          "S3": 0.11,
+          "g_lex": 0.476,
+          "g_nli": 0.181,
+          "exact": 0.0,
+          "nli_contra": 0.212
+        },
+        {
+          "K": 15,
+          "answer": "Manhatten Life Insurance Building",
+          "correct": 0,
+          "conf_abrag": 0.662,
+          "p_gabrag": 0.002,
+          "S1": 0.846,
+          "S2": 0.901,
+          "S3": 0.098,
+          "g_lex": 0.75,
+          "g_nli": 0.027,
+          "exact": 0.0,
+          "nli_contra": 0.872
+        }
+      ]
+    },
+    {
+      "id": "triviaqa_qwen:qz_5496",
+      "dataset": "triviaqa",
+      "backend": "qwen",
+      "question": "What was left in Pandora's Box after all the evil escaped?",
+      "gold": "Hope",
+      "direction": "G-ABRAG retrieves more",
+      "abrag": {
+        "stop_K": 5,
+        "answer": "Only Hope was left in Pandora's Box after all the evil escaped.",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 15,
+        "answer": "Hope",
+        "correct": 1
+      },
+      "first_answer_type": "long (>5 tokens)",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Only Hope was left in Pandora's Box after all the evil escaped.",
+          "correct": 0,
+          "conf_abrag": 0.703,
+          "p_gabrag": 0.011,
+          "S1": 0.904,
+          "S2": 0.817,
+          "S3": 0.118,
+          "g_lex": 0.364,
+          "g_nli": 0.946,
+          "exact": 0.0,
+          "nli_contra": 0.017
+        },
+        {
+          "K": 10,
+          "answer": "Only Hope was left inside Pandora's unbreakable jar after all the evils escaped.",
+          "correct": 0,
+          "conf_abrag": 0.635,
+          "p_gabrag": 0.001,
+          "S1": 0.796,
+          "S2": 0.82,
+          "S3": 0.146,
+          "g_lex": 0.5,
+          "g_nli": 0.619,
+          "exact": 0.0,
+          "nli_contra": 0.021
+        },
+        {
+          "K": 15,
+          "answer": "Hope",
+          "correct": 1,
+          "conf_abrag": 0.544,
+          "p_gabrag": 0.037,
+          "S1": 0.684,
+          "S2": 0.792,
+          "S3": 0.103,
+          "g_lex": 1.0,
+          "g_nli": 0.972,
+          "exact": 1.0,
+          "nli_contra": 0.015
+        }
+      ]
+    },
+    {
+      "id": "triviaqa_qwen:qz_3358",
+      "dataset": "triviaqa",
+      "backend": "qwen",
+      "question": "Who is the patron saint of lost causes?",
+      "gold": "St Jude",
+      "direction": "G-ABRAG retrieves more",
+      "abrag": {
+        "stop_K": 5,
+        "answer": "Saint Jude",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 15,
+        "answer": "Saint Jude",
+        "correct": 0
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Saint Jude",
+          "correct": 0,
+          "conf_abrag": 0.746,
+          "p_gabrag": 0.011,
+          "S1": 0.95,
+          "S2": 0.868,
+          "S3": 0.149,
+          "g_lex": 0.5,
+          "g_nli": 0.004,
+          "exact": 0.0,
+          "nli_contra": 0.008
+        },
+        {
+          "K": 10,
+          "answer": "Saint Jude",
+          "correct": 0,
+          "conf_abrag": 0.752,
+          "p_gabrag": 0.013,
+          "S1": 0.979,
+          "S2": 0.864,
+          "S3": 0.095,
+          "g_lex": 0.5,
+          "g_nli": 0.004,
+          "exact": 0.0,
+          "nli_contra": 0.008
+        },
+        {
+          "K": 15,
+          "answer": "Saint Jude",
+          "correct": 0,
+          "conf_abrag": 0.742,
+          "p_gabrag": 0.013,
+          "S1": 0.972,
+          "S2": 0.861,
+          "S3": 0.074,
+          "g_lex": 0.5,
+          "g_nli": 0.004,
+          "exact": 0.0,
+          "nli_contra": 0.008
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5ae1465855429920d5234373",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "Berk Communication and Marketing Group  best known for representing an American professional baseball pitcher for what team?",
+      "gold": "New York Yankees",
+      "direction": "G-ABRAG retrieves more",
+      "abrag": {
+        "stop_K": 5,
+        "answer": "Berk Communication and Marketing Group is best known for representing Alex Rodriguez, who is currently a free agent and plays for the Uni-President 7-Eleven Lions of the Chinese Professional Baseball League.",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 10,
+        "answer": "D'usse Cognac",
+        "correct": 0
+      },
+      "first_answer_type": "long (>5 tokens)",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Berk Communication and Marketing Group is best known for representing Alex Rodriguez, who is currently a free agent and plays for the Uni-President 7-Eleven Lions of the Chinese Professional Baseball League.",
+          "correct": 0,
+          "conf_abrag": 0.669,
+          "p_gabrag": 0.037,
+          "S1": 0.838,
+          "S2": 0.876,
+          "S3": 0.152,
+          "g_lex": 0.393,
+          "g_nli": 0.001,
+          "exact": 0.0,
+          "nli_contra": 0.11
+        },
+        {
+          "K": 10,
+          "answer": "D'usse Cognac",
+          "correct": 0,
+          "conf_abrag": 0.669,
+          "p_gabrag": 0.372,
+          "S1": 0.873,
+          "S2": 0.75,
+          "S3": 0.081,
+          "g_lex": 1.0,
+          "g_nli": 0.003,
+          "exact": 1.0,
+          "nli_contra": 0.925
+        },
+        {
+          "K": 15,
+          "answer": "The American professional baseball pitcher represented by Berk Communication and Marketing Group is Carsten Charles \"CC\" Sabathia, Jr., who is best known for representing the New York Yankees.",
+          "correct": 0,
+          "conf_abrag": 0.647,
+          "p_gabrag": 0.003,
+          "S1": 0.843,
+          "S2": 0.873,
+          "S3": 0.055,
+          "g_lex": 0.636,
+          "g_nli": 0.983,
+          "exact": 0.0,
+          "nli_contra": 0.001
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5a83880e554299123d8c214e",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "Suicide's 1977 released album features a song based on what brand's comic character?",
+      "gold": "Marvel",
+      "direction": "G-ABRAG retrieves more",
+      "abrag": {
+        "stop_K": 5,
+        "answer": "Marvel Comics' Ghost Rider.",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 10,
+        "answer": "Ghost Rider",
+        "correct": 0
+      },
+      "first_answer_type": "short span",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Marvel Comics' Ghost Rider.",
+          "correct": 0,
+          "conf_abrag": 0.603,
+          "p_gabrag": 0.009,
+          "S1": 0.73,
+          "S2": 0.804,
+          "S3": 0.209,
+          "g_lex": 0.5,
+          "g_nli": 0.02,
+          "exact": 0.0,
+          "nli_contra": 0.009
+        },
+        {
+          "K": 10,
+          "answer": "Ghost Rider",
+          "correct": 0,
+          "conf_abrag": 0.714,
+          "p_gabrag": 0.431,
+          "S1": 0.915,
+          "S2": 0.816,
+          "S3": 0.129,
+          "g_lex": 1.0,
+          "g_nli": 0.034,
+          "exact": 1.0,
+          "nli_contra": 0.626
+        },
+        {
+          "K": 15,
+          "answer": "Marvel Comics",
+          "correct": 0,
+          "conf_abrag": 0.583,
+          "p_gabrag": 0.223,
+          "S1": 0.743,
+          "S2": 0.783,
+          "S3": 0.093,
+          "g_lex": 1.0,
+          "g_nli": 0.044,
+          "exact": 1.0,
+          "nli_contra": 0.423
+        }
+      ]
+    },
+    {
+      "id": "hotpotqa_qwen:5ae33c4d5542992f92d82262",
+      "dataset": "hotpotqa",
+      "backend": "qwen",
+      "question": "Robert Suettinger was the national intelligence officer under which former Governor of Arkansas?",
+      "gold": "William Jefferson Clinton",
+      "direction": "G-ABRAG retrieves more",
+      "abrag": {
+        "stop_K": 5,
+        "answer": "Robert Suettinger was the national intelligence officer under William Jefferson Clinton, the former Governor of Arkansas.",
+        "correct": 0
+      },
+      "gabrag": {
+        "stop_K": 15,
+        "answer": "Robert Suettinger was the national intelligence officer under William Jefferson Clinton, the former Governor of Arkansas.",
+        "correct": 0
+      },
+      "first_answer_type": "long (>5 tokens)",
+      "iterations": [
+        {
+          "K": 5,
+          "answer": "Robert Suettinger was the national intelligence officer under William Jefferson Clinton, the former Governor of Arkansas.",
+          "correct": 0,
+          "conf_abrag": 0.7,
+          "p_gabrag": 0.036,
+          "S1": 0.896,
+          "S2": 0.866,
+          "S3": 0.119,
+          "g_lex": 0.429,
+          "g_nli": 0.015,
+          "exact": 0.0,
+          "nli_contra": 0.02
+        },
+        {
+          "K": 10,
+          "answer": "Robert Suettinger was the national intelligence officer under William Jefferson Clinton, the former Governor of Arkansas.",
+          "correct": 0,
+          "conf_abrag": 0.693,
+          "p_gabrag": 0.034,
+          "S1": 0.899,
+          "S2": 0.861,
+          "S3": 0.084,
+          "g_lex": 0.429,
+          "g_nli": 0.015,
+          "exact": 0.0,
+          "nli_contra": 0.02
+        },
+        {
+          "K": 15,
+          "answer": "Robert Suettinger was the national intelligence officer under William Jefferson Clinton, the former Governor of Arkansas.",
+          "correct": 0,
+          "conf_abrag": 0.674,
+          "p_gabrag": 0.029,
+          "S1": 0.877,
+          "S2": 0.856,
+          "S3": 0.068,
+          "g_lex": 0.429,
+          "g_nli": 0.015,
+          "exact": 0.0,
+          "nli_contra": 0.02
+        }
+      ]
+    }
+  ]
+}
